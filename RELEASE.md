@@ -10,7 +10,7 @@ Installed apps check your GitHub Releases page for a newer version, download it 
 3. That is all. The workflow writes your repository name into the app by itself.
 
 ## Every time you want to ship a new version
-1. Change `"version"` in `package.json` (for example 2.2.0 to 2.3.0). It must be higher than the last one.
+1. Change `"version"` in `package.json` (for example 2.3.0 to 2.4.0). It must be higher than the last one.
 2. Commit and push, then create a tag with the same number: `git tag v2.3.0` and `git push --tags`
    (GitHub Desktop: Repository > Create tag).
 3. GitHub builds the Windows installer (about 5 minutes) and publishes it under Releases.

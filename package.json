@@ -1,7 +1,7 @@
 {
   "name": "typing-cat-studio",
   "productName": "Typing Cat Studio",
-  "version": "2.2.0",
+  "version": "2.4.0",
   "description": "Typing-reactive black cat overlay for streamers",
   "main": "main.js",
   "scripts": {
@@ -61,12 +61,10 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "MajidShazad",
-        "repo": "Desktop-companion-studio",
         "releaseType": "release"
       }
     ]
   },
   "author": "Typing Cat",
-  "repository": "https://github.com/MajidShazad/Desktop-companion-studio"
+  "repository": "https://github.com/OWNER/REPO"
 }
