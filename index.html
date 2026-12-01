@@ -520,12 +520,12 @@ function frame(now){
  if(asleep||sleepT>.3){tL={x:tL.x,y:tL.y+3*sleepT};tR={x:tR.x,y:tR.y+3*sleepT}}
  // lean towards whichever paw is working
  let axp=null;if(mOn)axp=662+M.x*.645;else if(kL||kR){const h=HD.L.last>HD.R.last?HD.L:HD.R;if(h.tgt)axp=h.tgt.x}else if(cn==='groom')axp=1100;else if(pl>.2)axp=1010;
- const tgtN=now<LT.until?LT.v*.6:axp==null?-.22:cl((axp-1010-CATDX)/250,-1.25,1.25)*(mOn?.2:.5);
+ const tgtN=now<LT.until?LT.v*.6:axp==null?-.22:cl((axp-1010-CATDX)/250,-1.25,1.25)*(mOn?.1:.24);
  LEAN.v+=((tgtN-LEAN.n)*70-LEAN.v*6.5)*dt;LEAN.n+=LEAN.v*dt;
  LEAN.hv+=((LEAN.n-LEAN.h)*38-LEAN.hv*3.6)*dt;LEAN.h+=LEAN.hv*dt;
  const jig=Math.sin(t*16)*Math.min(1,Math.abs(LEAN.v)*.5)*.43;
  LEAN.e=LEAN.n*2.07+jig;LEAN.tx=LEAN.n*8.1;LEAN.bx=LEAN.n*BMAX;LEAN.by=Math.abs(LEAN.n)*9;
- {const mx=662+M.x*.645,cc0=1010+CATDX,kOn=now-lastKeyT<1200&&lastTgt;let sxT=0;if(mOn&&kOn)sxT=((mx+lastTgt.x)/2-cc0)*.65;else if(mOn)sxT=(mx-cc0)*.05;else if(kOn)sxT=(lastTgt.x-cc0)*.24;sxT=asleep?0:cl(sxT,-70,70);if(mOn&&!SH.pm&&now-lastKeyT<1500){SH.hv-=230;SH.v+=(mx<cc0?-1:1)*160}SH.pm=mOn;SH.v+=((sxT-SH.x)*75-SH.v*8.5)*dt;SH.x+=SH.v*dt;SH.hv+=(-SH.hop*170-SH.hv*10)*dt;SH.hop+=SH.hv*dt;SH.hop=cl(SH.hop,-26,6)} if(lastKeyT!==FW.k){FW.k=lastKeyT;FW.v+=1.5}FW.v+=(((now-lastKeyT<650&&!asleep)?.5:SLN.f)-FW.n)*60*dt-FW.v*7*dt;FW.n+=FW.v*dt;FW.n=cl(FW.n,-.35,1);
+ {const mx=662+M.x*.645,cc0=1010+CATDX,kOn=now-lastKeyT<1200&&lastTgt;let sxT=0;if(mOn&&kOn)sxT=((mx+lastTgt.x)/2-cc0)*.35;else if(mOn)sxT=(mx-cc0)*.05;else if(kOn)sxT=(lastTgt.x-cc0)*.11;sxT=asleep?0:cl(sxT,-26,26);if(mOn&&!SH.pm&&now-lastKeyT<1500){SH.hv-=150;SH.v+=(mx<cc0?-1:1)*70}SH.pm=mOn;SH.v+=((sxT-SH.x)*40-SH.v*10)*dt;SH.x+=SH.v*dt;SH.hv+=(-SH.hop*170-SH.hv*10)*dt;SH.hop+=SH.hv*dt;SH.hop=cl(SH.hop,-26,6)} if(lastKeyT!==FW.k){FW.k=lastKeyT;FW.v+=1.5}FW.v+=(((now-lastKeyT<650&&!asleep)?.5:SLN.f)-FW.n)*60*dt-FW.v*7*dt;FW.n+=FW.v*dt;FW.n=cl(FW.n,-.35,1);
  const fs=1+FW.n*.055,fy=FW.n*15;
  const lt=`translate(${(LEAN.tx+CATDX+SH.x).toFixed(2)} ${(fy+SH.hop).toFixed(2)}) rotate(${LEAN.e.toFixed(3)} 1010 1292) translate(1010 1292) scale(${fs.toFixed(4)}) translate(-1010 -1292)`;
  E.torso_back.setAttribute('transform',lt);$('chair').setAttribute('transform',`translate(${(CATDX+SH.x*.8+LEAN.tx*.5).toFixed(2)} ${(SH.hop*.6).toFixed(2)})`);E.torso_front.setAttribute('transform',lt);$('arm_top').setAttribute('transform',lt);
