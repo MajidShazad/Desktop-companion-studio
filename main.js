@@ -194,7 +194,7 @@ app.whenReady().then(() => {
       fs.writeFileSync(path.join(process.env.CAT_SELFTEST, 'overlay.png'), (await win.webContents.capturePage()).toPNG());
       fs.writeFileSync(path.join(process.env.CAT_SELFTEST, 'panel.png'), (await panel.webContents.capturePage()).toPNG());
       app.quit();
-    }, 2200);
+    }, 7000);
   }
 });
 app.on('will-quit', () => { try { uIOhook.stop(); } catch (e) {} globalShortcut.unregisterAll(); });
