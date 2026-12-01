@@ -2,7 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 const on = (ch, cb) => ipcRenderer.on(ch, (_e, ...a) => cb(...a));
 contextBridge.exposeInMainWorld('catAPI', {
   onInput: cb => on('in', cb), onConfig: cb => on('cfg', cb), onTest: cb => on('test', cb),
-  ready: () => ipcRenderer.send('overlay:ready') });
+  ready: () => ipcRenderer.send('overlay:ready'),
+  drag: (ph, x, y) => ipcRenderer.send('cat:drag', ph, x, y) });
 contextBridge.exposeInMainWorld('studio', {
   getState: () => ipcRenderer.invoke('state:get'),
   setState: s => ipcRenderer.send('state:set', s),

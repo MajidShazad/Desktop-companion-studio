@@ -151,6 +151,13 @@ ipcMain.on('layout', (_e, c, a) => {
   else if (c === 'toggleCat') showCat(!!a);
 });
 ipcMain.on('overlay:ready', () => { overlayReady = true; pushCfg(); });
+let earDrag = null; // grab the cat by the ear and carry the overlay around
+ipcMain.on('cat:drag', (_e, ph, x, y) => {
+  if (!live(win) || S.layout.lock) return;
+  if (ph === 'start') earDrag = { b: win.getBounds(), x, y };
+  else if (ph === 'move' && earDrag) { const p = clamp(earDrag.b.x + x - earDrag.x, earDrag.b.y + y - earDrag.y); win.setPosition(p.x, p.y); }
+  else if (ph === 'end') { earDrag = null; reportPos(); }
+});
 ipcMain.on('panel:hide', hidePanel);
 ipcMain.on('win', (_e, c) => { if (!live(panel)) return; if (c === 'min') panel.minimize(); else if (c === 'max') panel.isMaximized() ? panel.unmaximize() : panel.maximize(); });
 ipcMain.on('app:quit', () => app.quit());
