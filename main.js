@@ -1,4 +1,4 @@
-// Typing Cat Studio: transparent always-on-top cat overlay + control panel.
+// My Desktop Companion: transparent always-on-top cat overlay + control panel.
 // Privacy: keystrokes and mouse positions only animate the cat on this machine.
 // Nothing is stored, logged or sent anywhere (the app makes no network requests).
 const { app, BrowserWindow, screen, globalShortcut, ipcMain, Tray, Menu, nativeImage } = require('electron');
@@ -66,7 +66,7 @@ function createOverlay() {
   const wa = screen.getPrimaryDisplay().workArea, { w, h } = size();
   const x = S.layout.x != null ? S.layout.x : wa.x + wa.width - w - 20, y = S.layout.y != null ? S.layout.y : wa.y + wa.height - h - 20;
   win = new BrowserWindow({ width: w, height: h, x, y, transparent: true, frame: false, hasShadow: false, resizable: false,
-    alwaysOnTop: true, skipTaskbar: true, focusable: true, backgroundColor: '#00000000', title: 'Typing Cat', icon: path.join(__dirname, 'icon.png'),
+    alwaysOnTop: true, skipTaskbar: true, focusable: true, backgroundColor: '#00000000', title: 'My Desktop Companion', icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
   win.setMenuBarVisibility(false);
   win.webContents.session.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
@@ -76,7 +76,7 @@ function createOverlay() {
   win.loadFile('index.html'); applyWindowFlags();
 }
 function createPanel() {
-  panel = new BrowserWindow({ width: 1240, height: 800, minWidth: 1060, minHeight: 680, show: false, frame: false, title: 'Typing Cat Studio', backgroundColor: '#141519',
+  panel = new BrowserWindow({ width: 1240, height: 800, minWidth: 1060, minHeight: 680, show: false, frame: false, title: 'My Desktop Companion', backgroundColor: '#141519',
     autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
   panel.setMenuBarVisibility(false);
@@ -93,7 +93,7 @@ function buildTray() {
     { label: 'Reset position && size', click: resetLayout }, { type: 'separator' },
     { label: 'Quit', click: () => app.quit() }]);
   if (!tray) { tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 16, height: 16 }));
-    tray.setToolTip('Typing Cat Studio'); tray.on('click', togglePanel); }
+    tray.setToolTip('My Desktop Companion'); tray.on('click', togglePanel); }
   tray.setContextMenu(menu);
 }
 function resetLayout() { S.layout.scale = 1; S.layout.x = null; S.layout.y = null; const wa = screen.getPrimaryDisplay().workArea, { w, h } = size();

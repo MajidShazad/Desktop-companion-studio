@@ -1,7 +1,7 @@
 {
   "name": "typing-cat-studio",
   "productName": "Typing Cat Studio",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Typing-reactive black cat overlay for streamers",
   "main": "main.js",
   "scripts": {
@@ -54,7 +54,7 @@
       "runAfterFinish": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Typing Cat Studio",
+      "shortcutName": "My Desktop Companion",
       "deleteAppDataOnUninstall": false
     },
     "artifactName": "Typing-Cat-Studio-Setup-${version}.exe",
