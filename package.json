@@ -1,7 +1,7 @@
 {
   "name": "typing-cat-studio",
   "productName": "Typing Cat Studio",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Typing-reactive black cat overlay for streamers",
   "main": "main.js",
   "scripts": {

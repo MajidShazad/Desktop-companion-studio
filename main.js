@@ -16,7 +16,8 @@ let S = Shared.defaultState();
 let win = null, panel = null, tray = null, catShown = true, overlayReady = false, saveT = null, quitting = false;
 
 function load() { try { S = Shared.merge(Shared.defaultState(), JSON.parse(fs.readFileSync(SETTINGS(), 'utf8'))); } catch (e) {}
-  if (!S.cats.length) S = Shared.defaultState(); }
+  if (!S.cats.length) S = Shared.defaultState();
+  S.cats.forEach(Shared.upgradeCat); }
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { fs.mkdirSync(path.dirname(SETTINGS()), { recursive: true }); fs.writeFileSync(SETTINGS(), JSON.stringify(S)); } catch (e) {} }, 400); }
 
 const NAME = {};
