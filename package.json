@@ -61,10 +61,12 @@
     "publish": [
       {
         "provider": "github",
+        "owner": "MajidShazad",
+        "repo": "Desktop-companion-studio",
         "releaseType": "release"
       }
     ]
   },
   "author": "Typing Cat",
-  "repository": "https://github.com/OWNER/REPO"
+  "repository": "https://github.com/MajidShazad/Desktop-companion-studio"
 }
