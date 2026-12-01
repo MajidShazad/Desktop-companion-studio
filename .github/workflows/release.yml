@@ -1,0 +1,22 @@
+name: Release Windows app
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Point the app at this repository for updates
+        shell: bash
+        run: echo "{\"github\":\"${{ github.repository }}\"}" > update-config.json
+      - run: npm ci
+      - name: Build installer and publish the release
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
