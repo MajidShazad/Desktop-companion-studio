@@ -17,6 +17,8 @@ jobs:
         shell: bash
         run: echo "{\"github\":\"${{ github.repository }}\"}" > update-config.json
       - run: npm ci
+      - name: Protect the app code (obfuscate before packaging)
+        run: node tools/obfuscate.js
       - name: Build installer and publish the release
         run: npx electron-builder --win --publish always
         env:

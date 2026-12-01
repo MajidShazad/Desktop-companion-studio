@@ -1,7 +1,7 @@
 {
   "name": "typing-cat-studio",
   "productName": "Typing Cat Studio",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "Typing-reactive black cat overlay for streamers",
   "main": "main.js",
   "scripts": {
@@ -15,7 +15,8 @@
   },
   "devDependencies": {
     "electron": "^33.2.1",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "javascript-obfuscator": "^4.1.1"
   },
   "build": {
     "appId": "com.typingcat.studio",

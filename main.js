@@ -67,7 +67,7 @@ function createOverlay() {
   const x = S.layout.x != null ? S.layout.x : wa.x + wa.width - w - 20, y = S.layout.y != null ? S.layout.y : wa.y + wa.height - h - 20;
   win = new BrowserWindow({ width: w, height: h, x, y, transparent: true, frame: false, hasShadow: false, resizable: false,
     alwaysOnTop: true, skipTaskbar: true, focusable: true, backgroundColor: '#00000000', title: 'My Desktop Companion', icon: path.join(__dirname, 'icon.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, devTools: !app.isPackaged } });
   win.setMenuBarVisibility(false);
   win.webContents.session.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -78,7 +78,7 @@ function createOverlay() {
 function createPanel() {
   panel = new BrowserWindow({ width: 1240, height: 800, minWidth: 1060, minHeight: 680, show: false, frame: false, title: 'My Desktop Companion', backgroundColor: '#141519',
     autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, devTools: !app.isPackaged } });
   panel.setMenuBarVisibility(false);
   panel.webContents.session.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
   panel.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
