@@ -6,11 +6,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..');
 const version = require(path.join(root, 'package.json')).version;
-const { REPO = 'MajidShazad/Desktop-companion-studio', TAG = 'v' + version, IS_TAG } = process.env;
-if (IS_TAG === 'true' && TAG !== 'v' + version) {
-  console.error(`Tag ${TAG} does not match package.json version ${version}. Bump the version first.`);
-  process.exit(1);
-}
+const { REPO = 'MajidShazad/Desktop-companion-studio', TAG = 'v' + version } = process.env;
 const dir = path.join(root, 'src-tauri', 'target', 'release', 'bundle', 'nsis');
 const exe = fs.readdirSync(dir).find(f => f.endsWith('-setup.exe'));
 if (!exe) { console.error('No installer found in ' + dir); process.exit(1); }

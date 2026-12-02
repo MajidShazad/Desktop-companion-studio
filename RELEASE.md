@@ -5,8 +5,8 @@ using Windows' built-in WebView2. GitHub builds and publishes every release; not
 
 ## Shipping a new version
 1. Change `"version"` in `package.json` **and** `src-tauri/Cargo.toml` (for example 4.0.0 to 4.1.0). It must be higher than the last one.
-2. Commit and push, then create a tag with the same number: `git tag v4.1.0` and `git push --tags`
-   (GitHub Desktop: Repository > Create tag).
+2. Commit and push to `main`. That's it: GitHub sees a version it hasn't released yet and releases it.
+   (Pushing a tag like `v4.1.0` works too.)
 3. GitHub builds the Windows installer (about 10 minutes) and publishes it under Releases with:
    - `My-Desktop-Companion-Setup.exe`: always the newest installer. The website's download button points here, so it never needs editing.
    - `My-Desktop-Companion-Setup-<version>.exe`: the same file with its version in the name.
@@ -14,7 +14,7 @@ using Windows' built-in WebView2. GitHub builds and publishes every release; not
    - `latest.yml`: lets old v3.x (Electron) installs update themselves to v4.
 4. Every installed app picks it up within hours, or straight away from Settings > Updates > Check for updates.
 
-Pushing to any branch without a tag only test-builds the app; the installer is attached to that workflow run as an artifact.
+Pushing to `main` without changing the version, or to any other branch, only test-builds the app; the installer is attached to that workflow run as an artifact.
 
 ## How updates work
 The app reads `releases/latest/download/latest.json`, downloads the new installer in the background,

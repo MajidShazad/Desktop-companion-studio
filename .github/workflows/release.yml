@@ -1,6 +1,7 @@
 name: Release Windows app
-# Push a tag like v4.0.1 to build the installer and publish it as the latest release.
-# Pushing to any other branch only test-builds it (the installer is kept as a workflow artifact).
+# Bump "version" in package.json + src-tauri/Cargo.toml and push to main: GitHub builds the installer
+# and publishes release v<version> (only once per version). A pushed tag v* does the same.
+# Other branches only test-build (the installer is kept as a workflow artifact).
 on:
   push:
     tags: ['v*']
@@ -32,20 +33,38 @@ jobs:
             grep -E 'error(\[|:)|warning: unused' -A6 build.log | head -60 | while IFS= read -r l; do echo "::error::$l"; done
             tail -25 build.log | while IFS= read -r l; do echo "::error::$l"; done
             exit 1; }
+      - name: Decide whether to publish
+        id: rel
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          echo "tag=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            [[ "$GITHUB_REF_NAME" == "$v" ]] || { echo "::error::Tag $GITHUB_REF_NAME does not match package.json ($v)"; exit 1; }
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF" == refs/heads/main ]] && ! gh release view "$v" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Prepare release files
         shell: bash
         env:
           REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/') }}
+          TAG: ${{ steps.rel.outputs.tag }}
         run: node tools/release-files.js
       - uses: actions/upload-artifact@v4
         with:
           name: installer
           path: release/
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: steps.rel.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.rel.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: My Desktop Companion ${{ steps.rel.outputs.tag }}
           files: release/*
           make_latest: true
