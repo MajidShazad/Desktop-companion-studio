@@ -38,7 +38,7 @@
     const c = makeCat('Default Cat', 'black');
     return { cats: [c], active: c.id,
       layout: { scale: 1, lock: false, onTop: true, clickThrough: false, opacity: 1, x: null, y: null },
-      behavior: { sleepSec: 20, pops: true, clips: true, moods: true, bubbles: true, brows: false, chatty: 1, shadows: true },
+      behavior: { sleepSec: 20, pops: true, clips: true, moods: true, bubbles: true, brows: false, chatty: 1, shadows: true, perf: 'auto' },
       bgMode: 'transparent', bgColor: '#0b0b0f', app: { startHidden: false, loginItem: false, autoUpdate: true },
       presets: [], ui: { sidebar: true, favSpecies: [], favAnims: [], zoom: 1, pvbg: 'check' } };
   }
