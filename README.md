@@ -40,6 +40,17 @@ The app **updates itself automatically** whenever a new version ships.
 ## 🖥️ Requirements
 
 - Windows 10 or 11 (64-bit)
+- Light enough for low-spec PCs: since v4 the app runs on [Tauri](https://tauri.app) and the Windows WebView2 runtime instead of a bundled Chromium, so the installer is a fraction of the old size and it uses far less memory
+
+## 🛠️ Build it yourself
+
+```bash
+npm ci
+npm run dev      # run the app (Windows)
+npm run build    # make the installer in src-tauri/target/release/bundle/nsis
+```
+
+You need [Rust](https://rustup.rs) and Node 20. The pages live in `web/`, the app itself in `src-tauri/`.
 
 ## 🗺️ Roadmap
 

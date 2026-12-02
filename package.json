@@ -1,71 +1,18 @@
 {
-  "name": "typing-cat-studio",
-  "productName": "Typing Cat Studio",
-  "version": "3.0.4",
-  "description": "Typing-reactive black cat overlay for streamers",
-  "main": "main.js",
+  "name": "my-desktop-companion",
+  "productName": "My Desktop Companion",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Typing-reactive desktop companion overlay for streamers",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win --publish never",
-    "release": "electron-builder --win --publish always"
-  },
-  "dependencies": {
-    "electron-updater": "^6.8.11",
-    "uiohook-napi": "^1.5.4"
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "protect": "node tools/obfuscate.js"
   },
   "devDependencies": {
-    "electron": "^33.2.1",
-    "electron-builder": "^25.1.8",
-    "javascript-obfuscator": "^4.1.1"
+    "@tauri-apps/cli": "^2.9.0",
+    "javascript-obfuscator": "4.1.1"
   },
-  "build": {
-    "appId": "com.typingcat.studio",
-    "productName": "Typing Cat Studio",
-    "files": [
-      "index.html",
-      "panel.html",
-      "shared.js",
-      "main.js",
-      "preload.js",
-      "icon.png",
-      "package.json",
-      "!node_modules/uiohook-napi/{src,libuiohook}/**",
-      "!node_modules/uiohook-napi/prebuilds/{darwin-*,linux-*,win32-arm64}/**",
-      "update-config.json"
-    ],
-    "asar": true,
-    "compression": "maximum",
-    "win": {
-      "target": [
-        "nsis"
-      ],
-      "icon": "icon.png",
-      "signAndEditExecutable": false
-    },
-    "linux": {
-      "target": [
-        "tar.gz"
-      ]
-    },
-    "npmRebuild": false,
-    "nodeGypRebuild": false,
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "runAfterFinish": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "My Desktop Companion",
-      "deleteAppDataOnUninstall": false
-    },
-    "artifactName": "Typing-Cat-Studio-Setup-${version}.exe",
-    "publish": [
-      {
-        "provider": "github",
-        "releaseType": "release"
-      }
-    ]
-  },
-  "author": "Typing Cat",
+  "author": "Majid Shazad",
   "repository": "https://github.com/MajidShazad/Desktop-companion-studio"
 }

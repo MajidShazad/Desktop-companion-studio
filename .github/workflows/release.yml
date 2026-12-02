@@ -1,8 +1,10 @@
 name: Release Windows app
+# Push a tag like v4.0.1 to build the installer and publish it as the latest release.
+# Pushing to any other branch only test-builds it (the installer is kept as a workflow artifact).
 on:
   push:
     tags: ['v*']
-    branches: [main]
+    branches-ignore: [gh-pages]
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,14 +14,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - name: Point the app at this repository for updates
-        shell: bash
-        run: echo "{\"github\":\"${{ github.repository }}\"}" > update-config.json
+        with: { node-version: 20, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
       - run: npm ci
       - name: Protect the app code (obfuscate before packaging)
         run: node tools/obfuscate.js
-      - name: Build installer and publish the release
-        run: npx electron-builder --win --publish always
+      - name: Build the Windows installer
+        shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATE_REPO: ${{ github.repository }}
+        run: |
+          set -o pipefail
+          npx tauri build --bundles nsis 2>&1 | tee build.log || {
+            # surface the error as annotations so it can be read without the full log
+            grep -E 'error(\[|:)|warning: unused' -A6 build.log | head -60 | while IFS= read -r l; do echo "::error::$l"; done
+            tail -25 build.log | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1; }
+      - name: Prepare release files
+        shell: bash
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: node tools/release-files.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: release/
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          make_latest: true

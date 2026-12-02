@@ -1,10 +1,10 @@
 /* Build-time code protection for My Desktop Companion.
    Obfuscates the JavaScript that ships inside the installer so the distributed app
    cannot be read or copy-pasted. The committed source stays readable; CI runs this
-   on its own checkout right before electron-builder packages the app. */
+   on its own checkout right before Tauri packages the app. */
 const fs = require('fs'), path = require('path');
 const O = require('javascript-obfuscator');
-const root = path.join(__dirname, '..');
+const root = path.join(__dirname, '..', 'web');
 
 // Light profile: engine hot-loop and large data — protect names/strings, keep it fast.
 const LIGHT = {
@@ -19,7 +19,10 @@ const HEAVY = {
   stringArrayEncoding: ['base64'], stringArrayThreshold: 0.8, splitStrings: true, splitStringsChunkLength: 10,
   numbersToExpressions: true, stringArrayWrappersCount: 2, stringArrayWrappersType: 'function',
 };
-const obf = (code, opts, target) => O.obfuscate(code, { ...opts, target }).getObfuscatedCode();
+// Every file and inline <script> gets its own identifiersPrefix: they all share one page's global scope,
+// and without it their string-array helpers (a, b, ...) overwrite each other and break the app.
+let seq = 0;
+const obf = (code, opts, target) => O.obfuscate(code, { ...opts, target, identifiersPrefix: 'o' + (seq++).toString(36) + '_' }).getObfuscatedCode();
 
 function doFile(file, opts, target) {
   const p = path.join(root, file); let s = fs.readFileSync(p, 'utf8');
@@ -40,7 +43,8 @@ function doHtml(file, defProfile) {
 }
 
 console.log('Protecting app code…');
-doFile('shared.js', LIGHT, 'node');     // required by the main process
+doFile('shared.js', LIGHT, 'browser');  // settings helpers used by the overlay
+doFile('bridge.js', LIGHT, 'browser');  // page <-> app bridge
 doHtml('index.html', LIGHT);            // overlay engine (animation loop) — keep fast
 doHtml('panel.html', HEAVY);            // control panel UI
 console.log('Done.');
