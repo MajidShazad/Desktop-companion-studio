@@ -253,19 +253,28 @@ fn show_cat(app: &AppHandle, v: bool) {
     build_tray(app);
     let _ = app.emit_to("panel", "layout-update", json!({ "catShown": v }));
 }
+/// The panel only exists while it is open: closing it frees its whole WebView2 process
+/// (well over 100 MB), so a companion sitting in the tray stays light.
 pub fn show_panel(app: &AppHandle) {
     if let Some(p) = panel(app) {
         let _ = p.unminimize();
         let _ = p.show();
         let _ = p.set_focus();
         app.state::<Shared>().panel_shown.store(true, Ordering::Relaxed);
+        build_tray(app);
+        return;
     }
-    build_tray(app);
+    let h = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if panel(&h).is_none() {
+            let _ = create_panel(&h);
+        }
+    });
 }
 fn hide_panel(app: &AppHandle) {
+    app.state::<Shared>().panel_shown.store(false, Ordering::Relaxed);
     if let Some(p) = panel(app) {
-        let _ = p.hide();
-        app.state::<Shared>().panel_shown.store(false, Ordering::Relaxed);
+        let _ = p.destroy();
     }
     build_tray(app);
 }
@@ -445,7 +454,7 @@ fn cat_drag(app: AppHandle, st: State<Shared>, ph: String, x: f64, y: f64) {
     }
 }
 #[tauri::command]
-fn panel_hide(app: AppHandle) {
+async fn panel_hide(app: AppHandle) {
     hide_panel(&app);
 }
 #[tauri::command]
@@ -511,11 +520,6 @@ fn create_overlay(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 fn create_panel(app: &AppHandle) -> tauri::Result<()> {
-    let start_hidden = {
-        let st = app.state::<Shared>();
-        let g = st.inner.lock().unwrap();
-        app_b(&g.s, "startHidden", false)
-    };
     let win = WebviewWindowBuilder::new(app, "panel", WebviewUrl::App("panel.html".into()))
         .title("My Desktop Companion")
         .inner_size(1240.0, 800.0)
@@ -525,19 +529,17 @@ fn create_panel(app: &AppHandle) -> tauri::Result<()> {
         .center()
         .background_color(tauri::window::Color(0x14, 0x15, 0x19, 0xff))
         .on_page_load(move |w, p| {
-            if p.event() == PageLoadEvent::Finished && !start_hidden {
+            if p.event() == PageLoadEvent::Finished {
                 show_panel(w.app_handle());
             }
         })
         .build()?;
     let h2 = app.clone();
     win.on_window_event(move |e| {
-        if let WindowEvent::CloseRequested { api, .. } = e {
-            let quitting = h2.state::<Shared>().inner.lock().unwrap().quitting;
-            if !quitting {
-                api.prevent_close();
-                hide_panel(&h2);
-            }
+        // Alt+F4 or the taskbar's close: let it go, it is the same as hiding to the tray
+        if let WindowEvent::Destroyed = e {
+            h2.state::<Shared>().panel_shown.store(false, Ordering::Relaxed);
+            build_tray(&h2);
         }
     });
     Ok(())
@@ -593,7 +595,14 @@ fn main() {
             app.manage(updater::Updater::new(&h));
             create_overlay(&h)?;
             apply_window_flags(&h);
-            create_panel(&h)?;
+            let start_hidden = {
+                let st = h.state::<Shared>();
+                let g = st.inner.lock().unwrap();
+                app_b(&g.s, "startHidden", false)
+            };
+            if !start_hidden {
+                create_panel(&h)?;
+            }
             build_tray(&h);
             apply_app(&h);
             register_shortcuts(&h);
