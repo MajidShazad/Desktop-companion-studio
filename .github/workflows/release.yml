@@ -59,6 +59,14 @@ jobs:
         with:
           name: installer
           path: release/
+      - name: Release notes from CHANGELOG.md
+        if: steps.rel.outputs.publish == 'true'
+        shell: bash
+        run: |
+          v="${{ steps.rel.outputs.tag }}"
+          awk -v h="## $v" 'index($0,h)==1{f=1;next} f&&/^## /{exit} f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          printf '\n---\n**Download:** `My-Desktop-Companion-Setup.exe` below. Installed apps update themselves.\n' >> "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
       - name: Publish the release
         if: steps.rel.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
@@ -67,4 +75,5 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: My Desktop Companion ${{ steps.rel.outputs.tag }}
           files: release/*
+          body_path: ${{ runner.temp }}/notes.md
           make_latest: true

@@ -359,7 +359,15 @@ fn state_set(app: AppHandle, st: State<Shared>, state: Value) {
         let mut g = st.inner.lock().unwrap();
         // position and size belong to the app, not the page
         let keep = ["x", "y", "scale"].map(|k| g.s.pointer(&format!("/layout/{k}")).cloned());
+        // XP is earned by typing and clicking and is only ever changed by xp_add, never by the page
+        let rewards = g.s.get("rewards").cloned();
         g.s = state;
+        if let Some(o) = g.s.as_object_mut() {
+            match rewards {
+                Some(r) => { o.insert("rewards".into(), r); }
+                None => { o.remove("rewards"); }
+            }
+        }
         for (k, v) in ["x", "y", "scale"].iter().zip(keep) {
             set_layout(&mut g.s, k, v.unwrap_or(if *k == "scale" { json!(1) } else { Value::Null }));
         }
@@ -368,6 +376,30 @@ fn state_set(app: AppHandle, st: State<Shared>, state: Value) {
     apply_app(&app);
     push_state_to_overlay(&app);
     schedule_save(&app);
+}
+/// Rewards: the overlay reports how many keys and clicks it saw (a few seconds' worth at a time).
+/// Only the count is used; nothing about which keys were pressed is kept.
+#[tauri::command]
+fn xp_add(app: AppHandle, st: State<Shared>, n: u64) -> u64 {
+    let n = n.min(400);
+    let xp = {
+        let mut g = st.inner.lock().unwrap();
+        let cur = g.s.pointer("/rewards/xp").and_then(Value::as_u64).unwrap_or(0);
+        let xp = cur.saturating_add(n);
+        if let Some(o) = g.s.as_object_mut() {
+            let r = o.entry("rewards").or_insert_with(|| json!({}));
+            if !r.is_object() {
+                *r = json!({});
+            }
+            r["xp"] = json!(xp);
+        }
+        xp
+    };
+    if n > 0 {
+        let _ = app.emit_to("panel", "rewards", json!({ "xp": xp }));
+        schedule_save(&app);
+    }
+    xp
 }
 #[tauri::command]
 fn test_anim(app: AppHandle, n: Value, a: Value) {
@@ -570,7 +602,7 @@ fn main() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
         .invoke_handler(tauri::generate_handler![
-            state_get, state_set, test_anim, layout, displays, overlay_ready, cat_drag, panel_hide, win, app_quit,
+            state_get, state_set, xp_add, test_anim, layout, displays, overlay_ready, cat_drag, panel_hide, win, app_quit,
             updater::update_get, updater::update_check, updater::update_install
         ])
         .setup(|app| {

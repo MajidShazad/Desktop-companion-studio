@@ -26,6 +26,7 @@ A desktop pet for Windows that reacts to every key you press and every click —
 - **45 animations** — stretch, yawn, nap, purr, grumpy wake-ups and more
 - **Stream-ready** — transparent or green-screen overlay that drops straight into OBS
 - **Scenes & moods** — bedroom, gaming room, night city and more backgrounds behind your cat
+- **Theme skins & levels** — 9 one-click skins (Pilot, Hoodie, Shark hood, Knight…) that unlock as you type and click
 - **Anywhere you want** — resize, fade and drag it (or grab it by the ears) onto any monitor
 
 ## ⬇️ Download & install
@@ -52,13 +53,17 @@ npm run build    # make the installer in src-tauri/target/release/bundle/nsis
 
 You need [Rust](https://rustup.rs) and Node 20. The pages live in `web/`, the app itself in `src-tauri/`.
 
+## 📜 What's new
+
+See [CHANGELOG.md](CHANGELOG.md) for every release.
+
 ## 🗺️ Roadmap
 
 This is a personal project in its first run — built in the open.
 
 | Stage | What |
 |---|---|
-| **Now** | The reactive desktop cat — 10 breeds, 45 animations, OBS-ready |
+| **Now** | The reactive desktop cat — 10 breeds, 45 animations, 9 theme skins with levels, OBS-ready |
 | **Next** | More widgets: clocks, alerts and overlays that react the same living way |
 | **Exploring** | A drop-in stream-graphics library creators can add features to |
 | **Open** | Viewer requests and feedback steer what gets built next |

@@ -26,6 +26,7 @@
       hide: function () { invoke('panel_hide'); },
       win: function (c) { invoke('win', { c: c }); },
       onInput: function (cb) { on('input', cb); },
+      onRewards: function (cb) { on('rewards', cb); },
       quit: function () { invoke('app_quit'); }
     };
     return;
@@ -48,6 +49,20 @@
     if (cfgCb) cfgCb(Sh().cfgFromState(S));
   }
   on('state', apply);
+
+  // Rewards: every key press and click is worth 1 XP. Only the count leaves this page, every few seconds.
+  var xpPend = 0, xpNow = -1;
+  var lvl = function (xp) { return Math.floor(Math.sqrt(Math.max(0, xp) / 50)) + 1; };
+  on('input', function (m) { if (m && m.d && (m.t === 'k' || m.t === 'b')) xpPend++; });
+  setInterval(function () {
+    if (!xpPend) return;
+    var n = xpPend; xpPend = 0;
+    invoke('xp_add', { n: n }).then(function (xp) {
+      if (xpNow >= 0 && lvl(xp) > lvl(xpNow)) window.dispatchEvent(new CustomEvent('catlevel', { detail: lvl(xp) }));
+      xpNow = xp;
+    }, function () { xpPend += n; });
+  }, 4000);
+  invoke('state_get').then(function (s) { xpNow = (s && s.rewards && +s.rewards.xp) || 0; });
   window.catAPI = {
     onInput: function (cb) { on('input', cb); },
     onConfig: function (cb) { cfgCb = cb; if (last) apply(last); },
