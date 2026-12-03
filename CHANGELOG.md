@@ -3,6 +3,18 @@
 Every release of My Desktop Companion. The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v4.2.2 — Polish pass
+### Better
+- **Typing feels real**: a key now goes down when the paw lands on it, not before. Keys sink deeper, the paw lifts a little before each tap and squashes on impact, and the keyboard gives a tiny thud.
+- **Tail stays in view**: it comes out from behind the hip and curls up beside the chair in every mood, instead of hiding behind the body.
+- **Pilot helmet straps swing** with the cat's movement.
+### Fixed
+- Pilot badge and name tag no longer get cut by the arms.
+- Shark hood teeth no longer cover the eyes.
+- Knight helm: removed the visor line and rivets that sat on the face.
+- No whiskers poking through the Ghost sheet or Knight helm.
+- Burger crew name tag moved clear of the arm.
+
 ## v4.2.1 — New pilot look
 - The Pilot helmet and flight suit are redrawn in the same flat style as the other theme skins.
 - Olive helmet with a cream fleece band, ear flaps and brass goggles, coloured to sit with the flight suit and the cat's fur.
