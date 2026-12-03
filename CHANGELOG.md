@@ -3,6 +3,13 @@
 Every release of My Desktop Companion. The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v4.4.1 — Hats fit every head
+- Every skin hat now sits on the same line on the forehead and scales with the head, so it fits all head shapes (Classic, Round, Chibi, Mochi and the rest) instead of floating above or sliding over the eyes.
+- Cowboy hat and Fire helmet sit lower, right on top of the eyes.
+- The pirate eyepatch centres itself on the eye for every head shape.
+- Ears are always hidden under skin hats and hoods, with a second safeguard.
+- The control panel's live preview matches the taller overlay.
+
 ## v4.4.0 — Final artwork
 **Every skin and accessory now uses the final hand-finished artwork.**
 

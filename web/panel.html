@@ -88,7 +88,7 @@ kbd{font:600 11px/1 "Inter Variable",sans-serif;background:var(--el);border:1px 
 .profsel img{width:32px;height:32px;border-radius:8px;background:#0e0f13;object-fit:cover;object-position:50% 12%;flex:none}
 .profsel span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage{position:relative;flex:1;min-height:200px;border-radius:var(--r);overflow:hidden;border:1px solid var(--ln);background:var(--pvbg,conic-gradient(#1a1c22 25%,#202229 0 50%,#1a1c22 0 75%,#202229 0) 0 0/24px 24px);transition:background var(--t)}
-.stage iframe{position:absolute;left:0;top:0;width:620px;height:520px;border:0;background:transparent;transform-origin:0 0;transition:transform var(--t),left var(--t),top var(--t)}
+.stage iframe{position:absolute;left:0;top:0;width:620px;height:610px;border:0;background:transparent;transform-origin:0 0;transition:transform var(--t),left var(--t),top var(--t)}
 .badge{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:10px;background:rgba(20,21,26,.82);border:1px solid var(--ln);font-weight:600;font-size:12.5px;backdrop-filter:blur(6px)}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(53,213,138,.2)}
 .badge.prev i{background:var(--ac);box-shadow:0 0 0 3px var(--ac-soft)}
@@ -682,8 +682,8 @@ setTimeout(() => pvCheck(0), 0);
 const pvSend = m => { if (pvReady) pv.contentWindow.postMessage(m, '*'); };
 function pvCfg() { const c = Shared.cfgFromState(S); return { ...c, bg: 'transparent', lock: true, bar: false }; }
 function sendPv() { if (pvReady && S) pvSend({ catCfg: pvCfg() }); }
-function fitPv() { const st = $('#stage'), k = Math.min(st.clientWidth / 620, st.clientHeight / 520) * 1.02 * pvZoom;
-  pv.style.transform = `scale(${k})`; pv.style.left = (st.clientWidth - 620 * k) / 2 + 'px'; pv.style.top = (st.clientHeight - 520 * k) * (pvZoom > 1 ? .5 : 1) + 'px'; $('#zVal').textContent = Math.round(pvZoom * 100) + '%'; }
+function fitPv() { const st = $('#stage'), k = Math.min(st.clientWidth / 620, st.clientHeight / 610) * 1.02 * pvZoom;
+  pv.style.transform = `scale(${k})`; pv.style.left = (st.clientWidth - 620 * k) / 2 + 'px'; pv.style.top = (st.clientHeight - 610 * k) * (pvZoom > 1 ? .5 : 1) + 'px'; $('#zVal').textContent = Math.round(pvZoom * 100) + '%'; }
 new ResizeObserver(fitPv).observe($('#stage'));
 const setZoom = z => { pvZoom = clamp(Math.round(z * 10) / 10, .5, 2.5); S.ui.zoom = pvZoom; fitPv(); };
 $('#zIn').onclick = () => setZoom(pvZoom + .1); $('#zOut').onclick = () => setZoom(pvZoom - .1);
