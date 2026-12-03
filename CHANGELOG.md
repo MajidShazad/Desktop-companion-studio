@@ -3,6 +3,11 @@
 Every release of My Desktop Companion. The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v4.2.1 — New pilot look
+- The Pilot helmet and flight suit are redrawn in the same flat style as the other theme skins.
+- Olive helmet with a cream fleece band, ear flaps and brass goggles, coloured to sit with the flight suit and the cat's fur.
+- The flight suit gets a matching fleece collar.
+
 ## v4.2.0 — Theme skins and levels
 **Dress your cat in one click, and level it up just by working.**
 
