@@ -1,7 +1,7 @@
 {
   "name": "my-desktop-companion",
   "productName": "My Desktop Companion",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "private": true,
   "description": "Typing-reactive desktop companion overlay for streamers",
   "scripts": {
