@@ -3,6 +3,21 @@
 Every release of My Desktop Companion. The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v4.4.0 — Final artwork
+**Every skin and accessory now uses the final hand-finished artwork.**
+
+### New
+- The 8 newest skins (Astronaut, Chef, Wizard, Pirate, Detective, Firefighter, Cowboy, Sailor) use the final hats and costumes, drawn exactly as designed.
+- Bell collar, Bandana, Ribbon bow, Knit scarf, Gold chain, Medal, Heart shades, Nerd glasses, Gaming headset and Flower crown use the final artwork too.
+
+### Better
+- The overlay is a little taller so tall hats (wizard, chef, astronaut antenna) are never cut off.
+- Hanging parts swing more: each key press gives the wizard's bell, the pirate bandana, the antenna and the neck charms a small kick.
+- Pirate: the eyepatch now sits squarely over one eye and that eye is hidden under it, instead of peeking out around the patch.
+
+### Lighter
+- Removed the old drawings that the final artwork replaced, plus the Bow tie, Guitar, Pearl necklace, Heart charm, Flower garland, old Headphones and old Glasses. Cats that wore them switch to the closest new item automatically.
+
 ## v4.3.0 — 8 new skins and a wardrobe of accessories
 **The final asset set: eight new theme skins, new charms for the neck, glasses for the face and two new head pieces.**
 
