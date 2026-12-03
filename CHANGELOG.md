@@ -3,6 +3,20 @@
 Every release of My Desktop Companion. The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v4.3.0 — 8 new skins and a wardrobe of accessories
+**The final asset set: eight new theme skins, new charms for the neck, glasses for the face and two new head pieces.**
+
+### New
+- **8 new theme skins**: Astronaut, Chef, Wizard, Pirate, Detective, Firefighter, Cowboy and Sailor, each with its own hat and outfit. They unlock at levels 10 to 17, after the first nine.
+- **Face slot**: Heart shades and Nerd glasses sit on the eyes and can be worn with any hat or skin.
+- **New neck charms**: Ribbon bow and Gold chain. The Bell collar, Bandana, Medal and Knit scarf are redrawn in the new style.
+- **New head gear**: Gaming headset and Flower crown, plus every skin's hat on its own (Space helmet, Chef hat, Wizard hat, Pirate hat, Deerstalker, Fire helmet, Cowboy hat, Captain hat).
+- **New outfits** to mix and match: Space suit, Chef jacket, Wizard robe, Pirate coat, Trench coat, Turnout coat, Cowboy vest and Sailor top.
+
+### Animation
+- Hanging parts swing as the cat moves and types: the collar bell, medal, gold chain pendant, scarf tail, bandana, the wizard hat's bell, the pirate bandana's tails, the astronaut antenna and the headset mic.
+- A little sparkle when the cat puts on a new skin, hat or pair of glasses.
+
 ## v4.2.2 — Polish pass
 ### Better
 - **Typing feels real**: a key now goes down when the paw lands on it, not before. Keys sink deeper, the paw lifts a little before each tap and squashes on impact, and the keyboard gives a tiny thud.
