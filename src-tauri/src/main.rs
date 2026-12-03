@@ -24,7 +24,7 @@ use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 const BASE_W: f64 = 620.0;
-const BASE_H: f64 = 520.0;
+const BASE_H: f64 = 610.0; // taller than before so tall hats (wizard, chef, antenna) fit above the head
 
 pub struct Inner {
     pub s: Value, // the saved settings, as the pages wrote them
