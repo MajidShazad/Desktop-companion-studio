@@ -1,4 +1,4 @@
-/* My Desktop Companion: bridge between the pages and the Tauri (Rust) backend.
+/* Streamies Studio: bridge between the pages and the Tauri (Rust) backend.
    Gives the pages the same window.catAPI (overlay) and window.studio (control panel)
    they used under Electron, so the page code itself did not have to change. */
 (function () {

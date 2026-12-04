@@ -17,7 +17,7 @@
     "active": true,
     "targets": ["nsis"],
     "publisher": "Majid Shazad",
-    "shortDescription": "My Desktop Companion",
+    "shortDescription": "Streamies Studio",
     "longDescription": "A typing-reactive desktop companion overlay for streamers.",
     "icon": [
       "icons/32x32.png",

@@ -1,4 +1,4 @@
-# My Desktop Companion: releases and updates
+# Streamies Studio: releases and updates
 
 The app is built with Tauri 2: a small Rust program (`src-tauri/`) that shows the pages in `web/`
 using Windows' built-in WebView2. GitHub builds and publishes every release; nothing has to be built by hand.
@@ -8,8 +8,9 @@ using Windows' built-in WebView2. GitHub builds and publishes every release; not
 2. Commit and push to `main`. That's it: GitHub sees a version it hasn't released yet and releases it.
    (Pushing a tag like `v4.1.0` works too.)
 3. GitHub builds the Windows installer (about 10 minutes) and publishes it under Releases with:
-   - `My-Desktop-Companion-Setup.exe`: always the newest installer. The website's download button points here, so it never needs editing.
-   - `My-Desktop-Companion-Setup-<version>.exe`: the same file with its version in the name.
+   - `Streamies-Studio-Setup.exe`: always the newest installer. The website's download button points here, so it never needs editing.
+   - `Streamies-Studio-Setup-<version>.exe`: the same file with its version in the name.
+   - `My-Desktop-Companion-Setup.exe`: the same file under the name used before v4.5.0, so older links keep working.
    - `latest.json`: what the installed app checks for updates.
    - `latest.yml`: lets old v3.x (Electron) installs update themselves to v4.
 4. Every installed app picks it up within hours, or straight away from Settings > Updates > Check for updates.
@@ -25,8 +26,15 @@ checks its SHA-256, and installs it silently when the user presses "Restart & up
 - On its first start, v4 copies the old cats and settings, then quietly uninstalls the old app so only one companion runs.
 
 ## Download link for buyers
-`https://github.com/MajidShazad/Desktop-companion-studio/releases/latest/download/My-Desktop-Companion-Setup.exe`
+`https://github.com/MajidShazad/Desktop-companion-studio/releases/latest/download/Streamies-Studio-Setup.exe`
+(Links to `My-Desktop-Companion-Setup.exe` sent out before the rename still work.)
 (Etsy's file limit is 20 MB, so put this link, or the website, in the PDF you deliver on Etsy.)
+
+## About the name
+The app was renamed from My Desktop Companion to Streamies Studio in v4.5.0. Inside Windows it still installs under its
+old product name (`productName` in `src-tauri/tauri.conf.json`), so updates keep landing in the same folder and the
+same settings. Changing `productName` would install a second copy next to the old one, so leave it unless a migration
+step is added.
 
 ## Notes
 - The installer is not code-signed, so Windows SmartScreen shows "More info > Run anyway" on first install. A code-signing certificate removes this.

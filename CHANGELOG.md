@@ -1,7 +1,12 @@
 # Changelog
 
-Every release of My Desktop Companion. The newest is at the top.
+Every release of Streamies Studio (called My Desktop Companion before v4.5.0). The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
+
+## v4.5.0 — Now called Streamies Studio
+- The app has a new name: **Streamies Studio**. The window, tray icon and control panel all show it.
+- Your cats, skins, levels and settings stay exactly as they were, and the app keeps updating itself as before.
+- The installer is now `Streamies-Studio-Setup.exe`. The old download link still works.
 
 ## v4.4.2 — Bigger pirate hat
 - The pirate hat is 25% bigger and sits a little to the right; the eyepatch stays centred on the eye.

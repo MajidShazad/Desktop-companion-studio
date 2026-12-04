@@ -1,4 +1,4 @@
-// My Desktop Companion: transparent always-on-top companion overlay + control panel (Tauri 2).
+// Streamies Studio: transparent always-on-top companion overlay + control panel (Tauri 2).
 // Privacy: keystrokes and mouse positions only animate the companion on this machine.
 // Nothing is stored, logged or sent anywhere. The only network request is the update check
 // against this app's own GitHub releases (and it can be turned off in Settings).
@@ -318,7 +318,7 @@ fn build_tray(app: &AppHandle) {
     }
     let icon = app.default_window_icon().cloned();
     let mut b = TrayIconBuilder::with_id("main")
-        .tooltip("My Desktop Companion")
+        .tooltip("Streamies Studio")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id().as_ref() {
@@ -522,7 +522,7 @@ fn create_overlay(app: &AppHandle) -> tauri::Result<()> {
         (dx + dw - w - 20.0, dy + dh - h - 20.0)
     };
     let win = WebviewWindowBuilder::new(app, "overlay", WebviewUrl::App("index.html".into()))
-        .title("My Desktop Companion")
+        .title("Streamies Studio")
         .inner_size(w, h)
         .position(x, y)
         .transparent(true)
@@ -553,7 +553,7 @@ fn create_overlay(app: &AppHandle) -> tauri::Result<()> {
 }
 fn create_panel(app: &AppHandle) -> tauri::Result<()> {
     let win = WebviewWindowBuilder::new(app, "panel", WebviewUrl::App("panel.html".into()))
-        .title("My Desktop Companion")
+        .title("Streamies Studio")
         .inner_size(1240.0, 800.0)
         .min_inner_size(1060.0, 680.0)
         .decorations(false)
@@ -646,7 +646,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error while building My Desktop Companion")
+        .expect("error while building Streamies Studio")
         .run(|app, e| {
             if let tauri::RunEvent::ExitRequested { api, code, .. } = e {
                 // closing every window must not quit; only Quit does (the app lives in the tray)

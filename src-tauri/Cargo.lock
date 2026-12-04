@@ -2319,7 +2319,7 @@ dependencies = [
 
 [[package]]
 name = "my-desktop-companion"
-version = "4.4.2"
+version = "4.5.0"
 dependencies = [
  "rdev",
  "serde",

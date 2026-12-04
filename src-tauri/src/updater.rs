@@ -123,7 +123,7 @@ fn run(app: &AppHandle) -> Result<(), String> {
     let total: u64 = resp.header("content-length").and_then(|v| v.parse().ok()).unwrap_or(0);
     let dir = std::env::temp_dir().join("my-desktop-companion-update");
     let _ = std::fs::create_dir_all(&dir);
-    let path = dir.join(format!("My-Desktop-Companion-Setup-{latest}.exe"));
+    let path = dir.join(format!("Streamies-Studio-Setup-{latest}.exe"));
     let mut out = std::fs::File::create(&path).map_err(|e| e.to_string())?;
     let mut r = resp.into_reader();
     let mut h = Sha256::new();

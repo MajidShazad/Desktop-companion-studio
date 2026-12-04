@@ -1,4 +1,4 @@
-/* Build-time code protection for My Desktop Companion.
+/* Build-time code protection for Streamies Studio.
    Obfuscates the JavaScript that ships inside the installer so the distributed app
    cannot be read or copy-pasted. The committed source stays readable; CI runs this
    on its own checkout right before Tauri packages the app. */

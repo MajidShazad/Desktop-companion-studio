@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="assets/cover.png" alt="My Desktop Companion" width="100%">
+<img src="assets/cover.png" alt="Streamies Studio" width="100%">
 
-# 🐾 My Desktop Companion
+# 🐾 Streamies Studio
+
+*Formerly My Desktop Companion.*
 
 **A little cat that types along with you.**
 
@@ -78,7 +80,7 @@ Got a feature idea or found a bug? I’d genuinely love to hear it.
 
 ## 👋 About
 
-**My Desktop Companion** is made by **Majid Shazad** — a designer with a background in stream graphics and animation, building digital products that offer variety and value.
+**Streamies Studio** is made by **Majid Shazad** — a designer with a background in stream graphics and animation, building digital products that offer variety and value.
 
 It started as one reactive cat, but the goal is bigger: a toolkit of living companions, widgets and overlays for anyone who wants to bring their desktop and streams to life. Right now it’s in active testing and debugging — this is just the first run.
 
