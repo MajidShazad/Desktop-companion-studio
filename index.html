@@ -230,6 +230,10 @@ footer .fsoc .soc{width:20px;height:20px}
 @media (max-width:620px){
   .rgrid{grid-template-columns:repeat(2,1fr)}
 }
+.promo{display:flex;flex-direction:column;align-items:center;text-align:center}
+.promo .vid{width:min(360px,100%);aspect-ratio:9/16;border-radius:var(--r-l);overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.25);margin-top:18px}
+.promo video{width:100%;height:100%;display:block;object-fit:cover}
+.promo .snd{margin-top:12px;font-size:14px;color:var(--mu)}
 </style>
 
 <div class="wrap">
@@ -256,6 +260,12 @@ footer .fsoc .soc{width:20px;height:20px}
     </div>
   </section>
 
+  <section class="promo" id="watch">
+    <p class="sttl">See it in action</p>
+    <h2>30 seconds with your new desk buddy</h2>
+    <div class="vid"><video src="promo/cat-ad.mp4" poster="promo/cat-ad.jpg" autoplay muted loop playsinline preload="metadata" controls></video></div>
+    <p class="snd">Tap the video for sound &middot; <a href="https://github.com/MajidShazad/Desktop-companion-studio/releases/latest/download/My-Desktop-Companion-Setup.exe">Download for Windows</a></p>
+  </section>
   <section>
     <p class="sttl">What it does</p>
     <h2>Lives on your screen, reacts to you</h2>
