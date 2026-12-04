@@ -3,6 +3,10 @@
 Every release of Streamies Studio (called My Desktop Companion before v4.5.0). The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v4.5.1 — New Streamies Studio logo
+- New app icon: the Streamies Studio cat logo, on the taskbar, tray, desktop shortcut and installer.
+- The control panel shows the new logo and the name Streamies Studio at the top.
+
 ## v4.5.0 — Now called Streamies Studio
 - The app has a new name: **Streamies Studio**. The window, tray icon and control panel all show it.
 - Your cats, skins, levels and settings stay exactly as they were, and the app keeps updating itself as before.

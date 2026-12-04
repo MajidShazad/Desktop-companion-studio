@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" alt="Streamies Studio logo" width="120">
+
 <img src="assets/cover.png" alt="Streamies Studio" width="100%">
 
 # 🐾 Streamies Studio
