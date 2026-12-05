@@ -3,6 +3,23 @@
 Every release of Streamies Studio (called My Desktop Companion before v4.5.0). The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v4.6.0 — Emotes, pick-ups and achievements
+**Your cat got 37 new emotes and reactions, and you can pick her up.**
+
+### New
+- **Emotes page**: 12 emotions, 15 stream emotes (GG, HYPE, POG, LUL, F, EZ, o7, Clap, Sus, Facepalm, Popcorn, Heart, RAGE…) and 10 reactions (Dizzy, K.O., Starstruck, Mind blown, Vibing…). Click one to play it on your overlay.
+- **Unlock as you level up**: emotes unlock from level 1 to 20. Locked ones still play in the studio as a labelled preview. A toast tells you when something new unlocks.
+- **Achievements**: Warm paws, Frequent flyer, Head pats, Speed demon, Rage typer and Night owl unlock emotes early. Progress and the full level road are on the new Achievements page.
+- **Pick her up**: grab the cat by an ear and drag. She dangles with a different mood each time (scared, angry, wheee, limp or crying), the mouse pad drops away, the chair tips over and the mouse hangs by its cable. Let go and she lands, gets dizzy, reacts ("HEY!!", "rude...", "AGAIN!", "I'm OK!") and tidies her desk.
+- **Head hover reactions** (level 5): rest your cursor on her head for big eyes, panic, cross-eyes, a purr or a suspicious side-eye. Switch them off in the Emote Lab.
+- **Emote Lab**: test any emote on the preview or the overlay, loop it, change the speed, play a whole group and run the pick-up demo.
+- **Stream page**: a live emote deck for streaming, plus OBS setup with a one-click green screen.
+- **Widgets page**: level, XP, keys today, words per minute, best WPM, pick-ups and head pats.
+- The sidebar is reorganised: Companion, Customize, Emotes, Emote Lab, Animate, Stream, Widgets, Achievements, Layout, Presets, Settings.
+
+### Works with every look
+- All emotes follow your cat's head shape, eye style, breed and skin, and use your own paw style. Closed eyes and small mouths switch to dark lines on light fur so they stay visible.
+
 ## v4.5.1 — New Streamies Studio logo
 - New app icon: the Streamies Studio cat logo, on the taskbar, tray, desktop shortcut and installer.
 - The control panel shows the new logo and the name Streamies Studio at the top.

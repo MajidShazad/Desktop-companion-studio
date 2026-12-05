@@ -35,7 +35,7 @@ function doHtml(file, defProfile) {
   s = s.replace(/<script>([\s\S]*?)<\/script>/g, (m, body) => {
     const t = body.trimStart();
     if (/^(const THUMBS=|window\.DATA=)/.test(t)) return m;          // data only — leave alone
-    const prof = /\(function \(root\)/.test(t) ? LIGHT : defProfile;  // the shared.js UMD copy stays light
+    const prof = /\(function \(root\)|Streamies Studio: Emotes/.test(t) ? LIGHT : defProfile;  // shared.js UMD copy and the emotes pages stay light
     n++; return '<script>' + obf(body, prof, 'browser') + '</script>';
   });
   fs.writeFileSync(p, s);
@@ -45,6 +45,8 @@ function doHtml(file, defProfile) {
 console.log('Protecting app code…');
 doFile('shared.js', LIGHT, 'browser');  // settings helpers used by the overlay
 doFile('bridge.js', LIGHT, 'browser');  // page <-> app bridge
+doFile('emotes-catalog.js', LIGHT, 'browser');  // emote list and unlock rules
+doFile('emotes.js', LIGHT, 'browser');  // emotes, reactions and pick-up (runs every frame)
 doHtml('index.html', LIGHT);            // overlay engine (animation loop) — keep fast
 doHtml('panel.html', HEAVY);            // control panel UI
 console.log('Done.');

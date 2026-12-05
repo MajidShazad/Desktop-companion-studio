@@ -30,6 +30,9 @@ A desktop pet for Windows that reacts to every key you press and every click —
 - **45 animations** — stretch, yawn, nap, purr, grumpy wake-ups and more
 - **Stream-ready** — transparent or green-screen overlay that drops straight into OBS
 - **Scenes & moods** — bedroom, gaming room, night city and more backgrounds behind your cat
+- **37 emotes & reactions** — Twitch/Discord-style emotes (GG, HYPE, POG, LUL, o7…), emotions and reactions that unlock as you level up, with previews in the new Emote Lab
+- **Pick her up** — grab the cat by an ear: she dangles, the mouse pad drops, the chair tips over, then she lands, reacts and tidies her desk
+- **Achievements & stream tools** — goals that unlock emotes early, a live emote deck for streams, typing stats and OBS setup in one place
 - **Theme skins & levels** — 17 one-click skins (Pilot, Astronaut, Wizard, Pirate, Knight…) that unlock as you type and click, plus glasses, charms and head gear to mix
 - **Anywhere you want** — resize, fade and drag it (or grab it by the ears) onto any monitor
 

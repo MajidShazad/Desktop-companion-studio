@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><script src="bridge.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script src="bridge.js"></script><script src="emotes-catalog.js"></script><script src="emotes-thumbs.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Streamies Studio</title>
 <style>/* ================================================================
    Typing Cat Studio 3 — design system
@@ -280,7 +280,49 @@ table.keys{width:100%;border-collapse:collapse}table.keys td{padding:8px 0;borde
 .showui{display:none}.ui-off .showui{display:flex;position:fixed;right:16px;top:16px;z-index:50}
 @media (max-width:1440px){#cuTabs .ic{display:none}#cuTabs button{padding:0 8px}}
 @media (max-height:760px){.sidecard{display:none}}
-</style></head><body>
+</style><style>
+.eprog{display:flex;align-items:center;gap:10px}
+.eprog b{font-size:20px}.eprog span{color:var(--mu);font-size:12px}
+.eprog i{flex:1;height:8px;border-radius:99px;background:var(--el);overflow:hidden;display:block}
+.eprog u{display:block;height:100%;background:var(--ac);border-radius:99px;width:0;transition:width .4s}
+.ecard{position:relative;border-radius:12px;border:2px solid transparent;background:var(--card);overflow:hidden;transition:all var(--t);text-align:left;contain:content;padding:0;color:inherit}
+.ecard:hover{background:var(--el);transform:translateY(-2px);box-shadow:var(--sh)}
+.ecard .th{position:relative;aspect-ratio:196/170;background:radial-gradient(circle at 50% 70%,#30343f,#24272f)}
+.ecard .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ecard .nm{display:flex;align-items:center;gap:6px;padding:6px 8px 7px;font-weight:600;font-size:12px}
+.ecard .nm span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ecard.locked .th img{filter:grayscale(1) brightness(.55)}
+.ecard .lk{position:absolute;z-index:3;top:6px;right:6px;display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:7px;background:rgba(20,21,26,.85);color:#ffe7a3}
+.ecard .lk .ic{width:11px;height:11px}
+.ecard .nw{position:absolute;z-index:3;left:6px;top:6px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--ac);color:var(--ac-ink,#1b1428)}
+.ecard .th .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu)}
+.ecard .th .ph .ic{width:34px;height:34px}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.deck button{height:54px;border-radius:12px;border:1px solid var(--ln2);background:var(--card);font-weight:700;color:var(--tx);transition:all var(--t)}
+.deck button:hover{background:var(--el);border-color:var(--ac);transform:translateY(-1px)}
+.deck button:active{transform:scale(.97)}
+.steps{margin:0;padding-left:18px;color:var(--tx2);font-size:12.5px;line-height:1.55}
+.steps li{margin:2px 0}
+.soon{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.soon div{border:1px dashed var(--ln2);border-radius:12px;padding:10px 12px;background:var(--bg2)}
+.soon b{display:block;font-size:12.5px}.soon span{color:var(--mu);font-size:11.5px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.wgrid div{border-radius:12px;background:var(--card);border:1px solid var(--ln);padding:12px}
+.wgrid b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
+.wgrid span{color:var(--mu);font-size:11.5px}
+.alist{display:flex;flex-direction:column;gap:8px}
+.arow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--ln)}
+.arow .ab{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--el);color:var(--mu)}
+.arow.done .ab{background:var(--ac);color:var(--ac-ink,#1b1428)}
+.arow b{font-size:13px}.arow small{display:block;color:var(--mu);font-size:11.5px}
+.arow i{display:block;height:5px;border-radius:9px;background:var(--el);margin-top:6px;overflow:hidden}.arow i u{display:block;height:100%;background:var(--ok)}
+.arow .rw{font-size:11px;color:#ffe7a3;font-weight:700;white-space:nowrap}
+.road{display:flex;flex-direction:column;gap:6px}
+.road div{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start;padding:8px 10px;border-radius:10px;background:var(--bg2);font-size:12px;color:var(--tx2)}
+.road div.on{background:var(--card);color:var(--tx)}
+.road div b{font-size:12px;color:var(--mu)}.road div.on b{color:var(--ac)}
+</style>
+</head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-cat" viewBox="0 0 24 24"><path d="M4.5 9 4 3l4.5 2.5a8 8 0 0 1 7 0L20 3l-.5 6c1 1.3 1.5 2.8 1.5 4.5C21 18 17 21 12 21s-9-3-9-7.5c0-1.7.5-3.2 1.5-4.5Z"/><path d="M9 14v.5M15 14v.5M11 17h2"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
@@ -340,9 +382,14 @@ table.keys{width:100%;border-collapse:collapse}table.keys td{padding:8px 0;borde
 <div class="app">
  <aside class="side">
   <div class="brand"><img class="logo" src="data:image/png;base64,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" alt=""><div class="bt"><b>Streamies<br>Studio</b><span class="ver" id="ver">v3.0.4</span></div></div>
-  <button class="nav on" data-nav="cats" data-tip="Cats" data-key="1"><svg class="ic"><use href="#i-cat"/></svg><span>Cats</span><kbd>1</kbd></button>
+  <button class="nav on" data-nav="cats" data-tip="Companion" data-key="1"><svg class="ic"><use href="#i-cat"/></svg><span>Companion</span><kbd>1</kbd></button>
   <button class="nav" data-nav="customize" data-tip="Customize" data-key="2"><svg class="ic"><use href="#i-sliders"/></svg><span>Customize</span><kbd>2</kbd></button>
+  <button class="nav" data-nav="emotes" data-tip="Emotes"><svg class="ic"><use href="#i-smile"/></svg><span>Emotes</span></button>
+  <button class="nav" data-nav="lab" data-tip="Emote Lab"><svg class="ic"><use href="#i-sparkle"/></svg><span>Emote Lab</span></button>
   <button class="nav" data-nav="animate" data-tip="Animate" data-key="3"><svg class="ic"><use href="#i-play"/></svg><span>Animate</span><kbd>3</kbd></button>
+  <button class="nav" data-nav="stream" data-tip="Stream elements"><svg class="ic"><use href="#i-monitor"/></svg><span>Stream</span></button>
+  <button class="nav" data-nav="widgets" data-tip="Widgets"><svg class="ic"><use href="#i-bolt"/></svg><span>Widgets</span></button>
+  <button class="nav" data-nav="achievements" data-tip="Achievements"><svg class="ic"><use href="#i-crown"/></svg><span>Achievements</span></button>
   <button class="nav" data-nav="layout" data-tip="Layout" data-key="4"><svg class="ic"><use href="#i-layout"/></svg><span>Layout</span><kbd>4</kbd></button>
   <button class="nav" data-nav="presets" data-tip="Presets" data-key="5"><svg class="ic"><use href="#i-layers"/></svg><span>Presets</span><kbd>5</kbd></button>
   <button class="nav" data-nav="settings" data-tip="Settings" data-key="6"><svg class="ic"><use href="#i-gear"/></svg><span>Settings</span><kbd>6</kbd></button>
@@ -439,6 +486,64 @@ table.keys{width:100%;border-collapse:collapse}table.keys td{padding:8px 0;borde
        <div class="row"><div class="inp" style="flex:1"><input type="text" id="ttxt" value="hello meow" spellcheck="false"></div><button class="btn pri" id="bType">Type it</button></div>
        <div class="sh"><h3>Say something</h3></div><div class="chips" id="anSay"></div>
       </div>
+     </div>
+    </div>
+
+    <!-- EMOTES -->
+    <div class="page" id="p_emotes" data-title="Emotes">
+     <div class="ihead" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div class="eprog"><div><b id="emN">0</b><span id="emOf"> / 0 unlocked</span></div><i><u id="emBar"></u></i><span class="hint" id="emNext"></span></div>
+      <div class="chips" id="emCats" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none"></div>
+     </div>
+     <div class="ibody"><p class="hint">Unlocked emotes play on your overlay. Locked ones play here as a preview; type, click and earn achievements to unlock them.</p><div class="agrid" id="emGrid"></div></div>
+    </div>
+
+    <!-- EMOTE LAB -->
+    <div class="page" id="p_lab" data-title="Emote Lab">
+     <div class="ibody">
+      <div class="sec"><div class="sh"><h3>Playback</h3></div>
+       <div class="row"><span class="lb">Play on<small>Preview only, or the preview and your overlay</small></span><div class="chips" id="labWhere"><button class="chip on" data-v="pv">Preview</button><button class="chip" data-v="both">Preview + overlay</button></div></div>
+       <div class="row"><span class="lb">Loop</span><input type="checkbox" class="sw" id="labLoop" checked></div>
+       <div class="row"><span class="lb">Speed</span><div class="chips" id="labSpeed"><button class="chip" data-v=".5">0.5×</button><button class="chip on" data-v="1">1×</button><button class="chip" data-v="1.5">1.5×</button><button class="chip" data-v="2">2×</button></div></div>
+       <div class="row"><span class="lb">Play a whole group</span><select id="labGroup"></select><button class="btn sm pri" id="labAll">Play all</button><button class="btn sm" id="labStop">Stop</button></div>
+      </div>
+      <div class="sec"><div class="sh"><h3>Pick-up test</h3></div>
+       <p class="hint">On your overlay, grab the cat by an ear and drag: she dangles, the mouse pad drops and the chair tips over. Let go and she lands, gets dizzy, reacts and tidies her desk.</p>
+       <div class="row"><span class="lb">Landing reaction</span><select id="labReact"></select></div>
+       <div class="row"><button class="btn pri" id="labDemo">Play pick-up demo</button></div>
+      </div>
+      <div class="sec"><div class="sh"><h3>Head hover</h3></div>
+       <div class="row"><span class="lb">Hover reactions<small>Rest the cursor on her head: big eyes, panic, cross-eyed, purr or side-eye</small></span><input type="checkbox" class="sw" id="labHover"></div>
+       <p class="hint" id="labHoverNote"></p>
+      </div>
+     </div>
+    </div>
+
+    <!-- STREAM -->
+    <div class="page" id="p_stream" data-title="Stream elements">
+     <div class="ibody">
+      <div class="sec"><div class="sh"><h3>Live emote deck</h3></div><p class="hint">One click plays the emote on your overlay while you stream.</p><div class="deck" id="stDeck"></div></div>
+      <div class="sec"><div class="sh"><h3>Add the cat to OBS</h3></div>
+       <ol class="steps"><li>In OBS, add a <b>Window Capture</b> source and pick <b>Streamies Studio</b> (the cat window).</li><li>Turn on <b>Allow Transparency</b> if your OBS has it. If not, give the cat a green background below and add a <b>Chroma Key</b> filter to the source.</li><li>Resize and place the cat in your scene. Your emotes, pick-ups and reactions show up live.</li></ol>
+       <div class="row"><span class="lb">Overlay background</span><div class="chips" id="stBg"><button class="chip" data-v="transparent">Transparent</button><button class="chip" data-v="green">Green screen</button></div></div>
+      </div>
+      <div class="sec"><div class="sh"><h3>Coming next</h3></div><div class="soon" id="stSoon"></div></div>
+     </div>
+    </div>
+
+    <!-- WIDGETS -->
+    <div class="page" id="p_widgets" data-title="Widgets">
+     <div class="ibody">
+      <div class="sec"><div class="sh"><h3>Your stats</h3><span class="hint" style="margin-left:auto">Counted on this PC only</span></div><div class="wgrid" id="wgGrid"></div></div>
+      <div class="sec"><div class="sh"><h3>On-screen widgets</h3></div><div class="soon" id="wgSoon"></div></div>
+     </div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div class="page" id="p_achievements" data-title="Achievements">
+     <div class="ibody">
+      <div class="sec"><div class="sh"><h3>Achievements</h3><span class="cnt" id="acCnt"></span></div><div class="alist" id="acList"></div></div>
+      <div class="sec"><div class="sh"><h3>Level road</h3></div><p class="hint">Every key press and click is 1 XP. Each level unlocks new emotes and skins.</p><div class="road" id="acRoad"></div></div>
      </div>
     </div>
 
@@ -1098,4 +1203,152 @@ function renderAll() { renderProf(); renderSpecies(); renderQuick(); renderCusto
   if (B.onLayout) B.onLayout(l => { if (l.scale) S.layout.scale = l.scale; if (l.x != null) { S.layout.x = l.x; S.layout.y = l.y; } if (l.catShown !== undefined) catShown = l.catShown; if (l.drag) curPos = null; renderLayout(); renderCatState(); });
 })();
 </script>
-</body></html>
+<script>/* ================================================================
+   Streamies Studio: Emotes, Emote Lab, Stream elements, Widgets, Achievements
+   Uses the panel's own helpers ($, $$, S, B, T, Tpv, toast, esc, ic, LV, save, go, PAGE).
+   ================================================================ */
+(() => {
+  const C = window.EmoteCatalog, TH = window.EMOTE_THUMBS || {};
+  if (!C) return;
+  Object.assign(PAGE, {
+    cats: ['Companion', 'Choose your companion and make it yours.'],
+    emotes: ['Emotes', 'Emotions, stream emotes and reactions. Level up to unlock more.'],
+    lab: ['Emote Lab', 'Test emotes, the pick-up sequence and hover reactions.'],
+    stream: ['Stream elements', 'Play emotes live and add the cat to OBS.'],
+    widgets: ['Widgets', 'Your typing stats and on-screen widgets.'],
+    achievements: ['Achievements', 'Goals that unlock emotes early, and the level road.'],
+  });
+  const ALL = C.EMOTES.concat(C.FEATURES);
+  const GROUPS = ['All', 'Emotions', 'Stream emotes', 'Reactions', 'Interactions'];
+  const stats = () => C.readStats();
+  const unl = () => new Set(C.unlockedList(LV(), stats()));
+  const SEEN_KEY = 'emoteSeen';
+  let emCat = LS.get('emCat', 'All'), lastSet = null;
+
+  // ---------- live stats from global input (keys, WPM, bursts, late nights) ----------
+  const ks = []; let pend = 0, todayKey = new Date().toDateString();
+  const today = () => { const d = LS.get('keysDay', { d: '', n: 0 }); return d.d === new Date().toDateString() ? d.n : 0; };
+  function onKey() {
+    const n = performance.now(); ks.push(n); while (ks.length && n - ks[0] > 10000) ks.shift(); pend++;
+    const burst = ks.filter(x => n - x <= 1000).length; if (burst >= 5) C.best('bestBurst', burst);
+    const h = new Date().getHours(); if (h < 4) { const s = stats(); if (!s.night) { s.night = 1; C.writeStats(s); } }
+  }
+  const wpmNow = () => { const n = performance.now(), c = ks.filter(x => n - x <= 10000).length; return Math.round(c * 6 / 5); };
+  setInterval(() => {
+    if (pend) { C.bump('keys', pend); const d = LS.get('keysDay', { d: '', n: 0 }), td = new Date().toDateString(); LS.set('keysDay', { d: td, n: (d.d === td ? d.n : 0) + pend }); pend = 0; }
+    const w = wpmNow(); if (w >= 20) C.best('bestWpm', w);
+    checkUnlocks(); if (curPage === 'widgets') renderWidgets(); if (curPage === 'achievements') renderAch();
+  }, 2000);
+  if (B && B.onInput) B.onInput(m => { if (m && m.t === 'k' && m.d) onKey(); });
+
+  // ---------- unlock tracking, toasts, syncing the overlay + preview ----------
+  function syncUnlocks() { const L = [...unl()]; T('emoteUnlocks', [L, LV()]); }
+  function checkUnlocks(silent) {
+    const now = unl(), key = [...now].sort().join(',');
+    if (key === lastSet) return; lastSet = key; syncUnlocks();
+    const seen = new Set(LS.get(SEEN_KEY, null) || []), first = LS.get(SEEN_KEY, null) === null;
+    const fresh = [...now].filter(id => !seen.has(id));
+    LS.set(SEEN_KEY, [...now]);
+    if (!first && !silent) fresh.slice(0, 3).forEach((id, i) => setTimeout(() => {
+      const e = C.byId(id); if (!e) return;
+      toast(`New ${e.g === 'Interactions' ? 'interaction' : 'emote'} unlocked: ${e.name}`, 'ok', C.EMOTES.some(x => x.id === id) ? ['Try it', () => T('emote', [id])] : ['Open', () => go('emotes')]);
+    }, i * 900));
+    if (curPage === 'emotes') renderEmotes();
+  }
+
+  // ---------- Emotes page ----------
+  function card(e, U) {
+    const lock = !U.has(e.id), th = TH[e.id], a = e.ach && C.ACHIEVEMENTS.find(x => x.id === e.ach);
+    const isNew = !lock && (LS.get('emoteTried', []) || []).indexOf(e.id) < 0 && e.lvl > 1;
+    return `<button class="ecard${lock ? ' locked' : ''}" data-em="${e.id}" data-tip="${esc(lock ? `Unlocks at level ${e.lvl}${a ? ' or with “' + a.name + '”' : ''}. Click to preview.` : e.g === 'Interactions' ? 'Unlocked' : 'Click to play on your overlay')}">
+      <div class="th">${th ? `<img src="${th}" alt="" loading="lazy">` : `<span class="ph">${ic(e.id === 'hover' ? 'smile' : 'paw')}</span>`}</div>
+      ${lock ? `<span class="lk">${ic('lock')}Lv ${e.lvl}</span>` : ''}${isNew ? '<span class="nw">NEW</span>' : ''}
+      <div class="nm"><span>${esc(e.name)}</span></div></button>`;
+  }
+  function renderEmotes() {
+    const U = unl(), list = ALL.filter(e => emCat === 'All' || e.g === emCat);
+    $('#emCats').innerHTML = GROUPS.map(g => `<button class="chip sm${g === emCat ? ' on' : ''}" data-g="${g}">${esc(g)}</button>`).join('');
+    $('#emGrid').innerHTML = list.map(e => card(e, U)).join('');
+    const n = ALL.filter(e => U.has(e.id)).length; $('#emN').textContent = n; $('#emOf').textContent = ` / ${ALL.length} unlocked`;
+    $('#emBar').style.width = Math.round(n / ALL.length * 100) + '%';
+    const next = ALL.filter(e => !U.has(e.id)).sort((a, b) => a.lvl - b.lvl)[0];
+    $('#emNext').textContent = next ? `Next: ${next.name} at level ${next.lvl}` : 'Everything unlocked!';
+  }
+  $('#emCats').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; emCat = b.dataset.g; LS.set('emCat', emCat); renderEmotes(); };
+  $('#emGrid').onclick = e => {
+    const b = e.target.closest('[data-em]'); if (!b) return; const id = b.dataset.em, U = unl(), ok = U.has(id);
+    if (id === 'pickup' || id.startsWith('grab_') || id.startsWith('react_')) { Tpv('emoteDemo'); if (!ok) toast(`Preview only. Unlocks at level ${C.byId(id).lvl}.`); return; }
+    if (id === 'hover') { toast(ok ? 'Rest your cursor on her head on the overlay.' : 'Head hover reactions unlock at level 5.'); return; }
+    if (ok) { T('emote', [id]); const t = LS.get('emoteTried', []) || []; if (t.indexOf(id) < 0) { t.push(id); LS.set('emoteTried', t); b.querySelector('.nw') && b.querySelector('.nw').remove(); } }
+    else { Tpv('emotePreview', [id]); toast(`Preview: ${C.byId(id).name} unlocks at level ${C.byId(id).lvl}`); }
+  };
+
+  // ---------- Emote Lab ----------
+  let labWhere = LS.get('labWhere', 'pv'), labSpeed = 1, allT = null;
+  const send = (n, a) => (labWhere === 'both' ? T : Tpv)(n, a);
+  const labPlay = id => { const ok = unl().has(id); if (labWhere === 'both' && ok) T('emote', [id]); else Tpv(ok ? 'emote' : 'emotePreview', [id]); };
+  function renderLab() {
+    $$('#labWhere .chip').forEach(b => b.classList.toggle('on', b.dataset.v === labWhere));
+    $('#labGroup').innerHTML = GROUPS.slice(1, 4).map(g => `<option>${esc(g)}</option>`).join('');
+    const U = unl(), R = [['random', 'Random'], ['hey', 'HEY!! (angry)'], ['rude', 'rude... (sulk)'], ['again', 'AGAIN! (excited)'], ['ok', "I'm OK! (thumbs up)"]];
+    $('#labReact').innerHTML = R.map(([v, n]) => `<option value="${v}"${v !== 'random' && v !== 'hey' && !U.has('react_' + v) ? ' disabled' : ''}>${esc(n)}${v !== 'random' && v !== 'hey' && !U.has('react_' + v) ? ' (Lv ' + C.byId('react_' + v).lvl + ')' : ''}</option>`).join('');
+    $('#labHover').checked = S.behavior.hoverReact !== false;
+    $('#labHoverNote').textContent = U.has('hover') ? '' : 'Unlocks at level 5. You can switch it on now and it starts working when you get there.';
+  }
+  $('#labWhere').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; labWhere = b.dataset.v; LS.set('labWhere', labWhere); renderLab(); };
+  $('#labLoop').onchange = e => { T('emoteLoop', [e.target.checked]); };
+  $('#labSpeed').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; labSpeed = +b.dataset.v; $$('#labSpeed .chip').forEach(x => x.classList.toggle('on', x === b)); T('emoteSpeed', [labSpeed]); };
+  $('#labStop').onclick = () => { clearTimeout(allT); allT = null; T('emoteStop'); };
+  $('#labAll').onclick = () => {
+    clearTimeout(allT); const ids = C.EMOTES.filter(e => e.g === $('#labGroup').value).map(e => e.id); let i = 0;
+    const DUR = { vibe: 8, popcorn: 6.4, thinking: 3.4, crying: 2.6, sleepy: 3.2, yawn: 3, ko: 3, facepalm: 3 };
+    const nx = () => { if (i >= ids.length) { T('emoteStop'); return; } const id = ids[i++]; labPlay(id); allT = setTimeout(nx, ((DUR[id] || 2.6) / labSpeed) * 1000 + 300); };
+    T('emoteLoop', [false]); nx();
+  };
+  $('#labReact').onchange = e => T('emoteReaction', [e.target.value]);
+  $('#labDemo').onclick = () => { T('emoteReaction', [$('#labReact').value]); Tpv('emoteDemo'); };
+  $('#labHover').onchange = e => { S.behavior.hoverReact = e.target.checked; T('emoteHover', [e.target.checked]); save(); };
+
+  // ---------- Stream elements ----------
+  function renderStream() {
+    const U = unl();
+    $('#stDeck').innerHTML = C.EMOTES.filter(e => U.has(e.id)).map(e => `<button data-play="${e.id}">${esc(e.name)}</button>`).join('') || '<span class="hint">Unlock emotes to fill your deck.</span>';
+    $$('#stBg .chip').forEach(b => b.classList.toggle('on', b.dataset.v === (S.bgMode === 'green' ? 'green' : S.bgMode === 'transparent' ? 'transparent' : '')));
+    $('#stSoon').innerHTML = [['Chat commands', 'Viewers type !gg or !hype and the cat plays it.'], ['Follower and sub alerts', 'The cat celebrates new followers and subs.'], ['Scene presets', 'Save a look and layout per stream scene.']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  }
+  $('#stDeck').onclick = e => { const b = e.target.closest('[data-play]'); if (b) T('emote', [b.dataset.play]); };
+  $('#stBg').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; S.bgMode = b.dataset.v; save(); renderStream(); try { renderBg && renderBg(); } catch (x) {} toast(b.dataset.v === 'green' ? 'Green screen on. Add a Chroma Key filter in OBS.' : 'Background is transparent'); };
+
+  // ---------- Widgets ----------
+  function renderWidgets() {
+    const s = stats(), lv = paintLevel();
+    const tiles = [[lv.lv, 'Level'], [lv.xp.toLocaleString(), 'Total XP'], [today().toLocaleString(), 'Keys today'], [wpmNow(), 'Words per minute now'],
+      [(+s.bestWpm || 0), 'Best WPM'], [(+s.keys || 0).toLocaleString(), 'Keys counted'], [(+s.pickups || 0), 'Pick-ups'], [(+s.hovers || 0), 'Head pats']];
+    $('#wgGrid').innerHTML = tiles.map(([v, l]) => `<div><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join('');
+    $('#wgSoon').innerHTML = [['WPM meter', 'A live speed gauge next to the cat.'], ['Key counter', 'Shows today\'s key presses on stream.'], ['Clock and timer', 'A small clock or stream timer.']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  }
+
+  // ---------- Achievements + level road ----------
+  function renderAch() {
+    const s = stats(), A = C.ACHIEVEMENTS;
+    $('#acCnt').textContent = A.filter(a => C.achDone(a, s)).length + ' / ' + A.length;
+    $('#acList').innerHTML = A.map(a => { const v = Math.min(a.goal, +s[a.stat] || 0), done = v >= a.goal, rw = C.EMOTES.find(e => e.ach === a.id);
+      return `<div class="arow${done ? ' done' : ''}"><span class="ab">${ic(done ? 'check' : 'lock')}</span><div><b>${esc(a.name)}</b><small>${esc(a.desc)}${a.goal > 1 ? ` · ${v.toLocaleString()} / ${a.goal.toLocaleString()}` : ''}</small><i><u style="width:${Math.round(v / a.goal * 100)}%"></u></i></div><span class="rw">${rw ? 'Unlocks ' + esc(rw.name) : ''}</span></div>`; }).join('');
+    const lv = LV(), rows = [];
+    for (let l = 1; l <= 20; l++) { const em = ALL.filter(e => e.lvl === l).map(e => e.name), sk = Shared.THEMES.filter(t => t.lvl === l).map(t => t.name + ' skin');
+      const all = em.concat(sk); if (all.length) rows.push(`<div class="${lv >= l ? 'on' : ''}"><b>Lv ${l}</b><span>${esc(all.join(', '))}</span></div>`); }
+    $('#acRoad').innerHTML = rows.join('');
+  }
+
+  // ---------- page hooks ----------
+  const go0 = go;
+  window.go = go = function (p) { go0(p); if (p === 'emotes') renderEmotes(); if (p === 'lab') renderLab(); if (p === 'stream') renderStream(); if (p === 'widgets') renderWidgets(); if (p === 'achievements') renderAch(); };
+  $$('.nav').forEach(b => b.onclick = () => go(b.dataset.nav));
+  if (B && B.onRewards) B.onRewards(() => setTimeout(() => checkUnlocks(), 50));
+  addEventListener('storage', e => { if (e.key === C.STATS_KEY) checkUnlocks(); });
+  // the preview iframe reloads with the page: give it the unlock list once it is ready
+  const waitPv = n => { if (typeof pvReady !== 'undefined' && pvReady && S) { checkUnlocks(true); syncUnlocks(); renderEmotes(); go(curPage); } else if (n < 200) setTimeout(() => waitPv(n + 1), 100); };
+  waitPv(0);
+  pv.addEventListener('load', () => setTimeout(syncUnlocks, 400));
+})();
+</script></body></html>
