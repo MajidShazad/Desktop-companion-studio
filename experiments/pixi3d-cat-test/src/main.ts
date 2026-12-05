@@ -23,7 +23,7 @@ let cat: Model3D;
 let orbit: OrbitCamera;
 let autoRotate = true;
 let toonEnabled = false;
-let activeAnimation = 'Idle';
+let activeAnimation = '';
 let frameCount = 0;
 let fpsWindowStart = performance.now();
 
@@ -33,14 +33,14 @@ function setStatus(message: string, isError = false) {
 }
 
 function setActiveAnimation(name: string) {
-  if (!cat) return;
-  const clips = cat.player?.animations ?? [];
-  const match = clips.find((clip: any) => clip.name === name);
-  if (!match) {
+  if (!cat?.player) return;
+  const clips = cat.animationLabels;
+  if (!clips.includes(name)) {
     setStatus(`Clip unavailable: ${name}`, true);
     return;
   }
-  cat.player?.play(name);
+  cat.player.stop();
+  cat.player.play(name);
   activeAnimation = name;
   document.querySelectorAll<HTMLButtonElement>('[data-anim]').forEach((button) => {
     button.classList.toggle('active', button.dataset.anim === name);
@@ -52,11 +52,10 @@ function setToon(enabled: boolean) {
   if (!cat) return;
   toonEnabled = enabled;
   if (enabled) {
-    // Preserve each GLB material's base-colour texture while switching to cel lighting.
+    // Keep each model's original base-colour texture while replacing its lighting model.
     cat.materials = (sourceMaterial: any) => new ToonMaterial({
       baseColor: 0xffffff,
       baseColorTexture: sourceMaterial.textures?.baseColor,
-      outline: true,
     });
     view.passes = [new OutlinePass({ width: 0.012, color: 0x211a35 })];
   } else {
@@ -64,13 +63,12 @@ function setToon(enabled: boolean) {
     view.passes = [];
   }
   toonToggle.classList.toggle('enabled', enabled);
-  setStatus(enabled ? 'Toon shading enabled' : `Playing ${activeAnimation}`);
+  setStatus(enabled ? 'Toon shading enabled' : `Playing ${activeAnimation || 'default pose'}`);
 }
 
 function resetCamera() {
   view.camera.position.set(0, 0.9, 2.9);
   orbit.target.set(0, 0.35, 0);
-  orbit.update();
 }
 
 async function start() {
@@ -86,6 +84,7 @@ async function start() {
     });
     viewport.prepend(app.canvas);
     app.canvas.setAttribute('aria-label', 'Interactive 3D cat preview');
+    app.canvas.addEventListener('wheel', (event) => event.preventDefault(), { passive: false });
 
     view = new View3D({
       autoResize: true,
@@ -100,33 +99,36 @@ async function start() {
     view.root.addChild(sun, fill);
 
     view.camera.position.set(0, 0.9, 2.9);
-    orbit = new OrbitCamera({ view, autoRotate: false });
-    orbit.target.set(0, 0.35, 0);
-    orbit.minDistance = 1.3;
-    orbit.maxDistance = 5.5;
-    orbit.minPolarAngle = 0.25;
-    orbit.maxPolarAngle = Math.PI * 0.48;
+    orbit = new OrbitCamera({
+      view,
+      target: { x: 0, y: 0.35, z: 0 },
+      autoRotate,
+      enableDamping: true,
+      minDistance: 1.3,
+      maxDistance: 5.5,
+      maxPolarAngle: Math.PI * 0.48,
+    });
 
     setStatus('Loading GLB model…');
     const source = await Assets.load<Scene3DSource>(MODEL_URL);
     cat = new Model3D({ source, castShadow: false, receiveShadow: false });
     if (cat.height > 0) cat.scale.set(0.95 / cat.height);
-    cat.position.y = 0;
     view.root.addChild(cat);
 
-    const clips = (cat.player?.animations ?? []).map((clip: any) => clip.name);
+    const clips = cat.animationLabels;
     document.querySelectorAll<HTMLButtonElement>('[data-anim]').forEach((button) => {
       button.disabled = !clips.includes(button.dataset.anim ?? '');
       button.addEventListener('click', () => setActiveAnimation(button.dataset.anim!));
     });
 
-    setActiveAnimation(clips.includes('Idle') ? 'Idle' : clips[0] ?? 'Idle');
-    loading.classList.add('hidden');
-    setStatus('Character ready');
-    orbit.autoRotate = autoRotate;
+    if (clips.length) setActiveAnimation(clips.includes('Idle') ? 'Idle' : clips[0]);
+    else setStatus('Model loaded — no animation clips found');
 
-    app.ticker.add((ticker) => {
-      orbit.update(ticker);
+    loading.classList.add('hidden');
+    toonToggle.disabled = false;
+    setStatus(clips.length ? `Character ready · ${clips.length} clips` : 'Character ready');
+
+    app.ticker.add(() => {
       frameCount++;
       const now = performance.now();
       if (now - fpsWindowStart >= 1000) {
@@ -142,10 +144,11 @@ async function start() {
   }
 }
 
+toonToggle.disabled = true;
 toonToggle.addEventListener('click', () => setToon(!toonEnabled));
 spinToggle?.addEventListener('click', () => {
   autoRotate = !autoRotate;
-  orbit.autoRotate = autoRotate;
+  if (orbit) orbit.autoRotate = autoRotate;
   spinToggle.classList.toggle('enabled', autoRotate);
 });
 document.querySelector<HTMLButtonElement>('#frontBtn')?.addEventListener('click', resetCamera);
