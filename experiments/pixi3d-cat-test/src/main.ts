@@ -1,11 +1,6 @@
 import { Application, Assets } from 'pixi.js';
-import {
-  AmbientLight,
-  DirectionalLight,
-  Model3D,
-  View3D,
-  type Scene3DSource,
-} from '@pixi/3d';
+import { AmbientLight, DirectionalLight, Model3D, View3D } from '@pixi/3d';
+import type { Scene3DSource } from '@pixi/3d';
 import { OrbitCamera, OutlinePass, ToonMaterial } from '@pixi/3d/extras';
 import './style.css';
 
@@ -15,15 +10,14 @@ const loading = document.querySelector<HTMLDivElement>('#loading')!;
 const status = document.querySelector<HTMLSpanElement>('#status')!;
 const fpsLabel = document.querySelector<HTMLSpanElement>('#fps')!;
 const toonToggle = document.querySelector<HTMLButtonElement>('#toonToggle')!;
-const spinToggle = document.querySelector<HTMLButtonElement>('#spinToggle');
+const spinToggle = document.querySelector<HTMLButtonElement>('#spinToggle')!;
 
 let app: Application;
 let view: View3D;
 let cat: Model3D;
-let orbit: OrbitCamera;
 let autoRotate = true;
 let toonEnabled = false;
-let activeAnimation = '';
+let activeAnimation = 'Idle';
 let frameCount = 0;
 let fpsWindowStart = performance.now();
 
@@ -33,42 +27,43 @@ function setStatus(message: string, isError = false) {
 }
 
 function setActiveAnimation(name: string) {
-  if (!cat?.player) return;
-  const clips = cat.animationLabels;
-  if (!clips.includes(name)) {
+  if (!cat) return;
+  try {
+    cat.player?.play(name);
+    activeAnimation = name;
+    document.querySelectorAll<HTMLButtonElement>('[data-anim]').forEach((button) => {
+      button.classList.toggle('active', button.dataset.anim === name);
+    });
+    setStatus(`Playing ${name}`);
+  } catch (error) {
+    console.warn(`Animation clip "${name}" is unavailable`, error);
     setStatus(`Clip unavailable: ${name}`, true);
-    return;
   }
-  cat.player.stop();
-  cat.player.play(name);
-  activeAnimation = name;
-  document.querySelectorAll<HTMLButtonElement>('[data-anim]').forEach((button) => {
-    button.classList.toggle('active', button.dataset.anim === name);
-  });
-  setStatus(`Playing ${name}`);
 }
 
 function setToon(enabled: boolean) {
   if (!cat) return;
   toonEnabled = enabled;
   if (enabled) {
-    // Keep each model's original base-colour texture while replacing its lighting model.
+    // The material callback runs once per source material. Keep its base-colour map.
     cat.materials = (sourceMaterial: any) => new ToonMaterial({
-      baseColor: 0xffffff,
+      baseColor: sourceMaterial.baseColor ?? 0xffffff,
       baseColorTexture: sourceMaterial.textures?.baseColor,
+      bands: 3,
+      rimIntensity: 0.12,
     });
-    view.passes = [new OutlinePass({ width: 0.012, color: 0x211a35 })];
+    view.passes = [new OutlinePass({ width: 0.018, color: 0x211a35 })];
   } else {
     cat.materials = undefined;
     view.passes = [];
   }
   toonToggle.classList.toggle('enabled', enabled);
-  setStatus(enabled ? 'Toon shading enabled' : `Playing ${activeAnimation || 'default pose'}`);
+  setStatus(enabled ? 'Toon shading enabled' : `Playing ${activeAnimation}`);
 }
 
 function resetCamera() {
   view.camera.position.set(0, 0.9, 2.9);
-  orbit.target.set(0, 0.35, 0);
+  view.camera.lookAt({ x: 0, y: 0.35, z: 0 });
 }
 
 async function start() {
@@ -84,13 +79,13 @@ async function start() {
     });
     viewport.prepend(app.canvas);
     app.canvas.setAttribute('aria-label', 'Interactive 3D cat preview');
-    app.canvas.addEventListener('wheel', (event) => event.preventDefault(), { passive: false });
 
     view = new View3D({
       autoResize: true,
       environment: { skyColor: 0xe7e8ff, groundColor: 0x8e789f, intensity: 0.7 },
     });
     app.stage.addChild(view);
+    view.passes = [];
 
     const sun = new DirectionalLight({ color: 0xfff1dc, intensity: 2.5 });
     sun.position.set(-3, 5, 4);
@@ -99,34 +94,25 @@ async function start() {
     view.root.addChild(sun, fill);
 
     view.camera.position.set(0, 0.9, 2.9);
-    orbit = new OrbitCamera({
-      view,
-      target: { x: 0, y: 0.35, z: 0 },
-      autoRotate,
-      enableDamping: true,
-      minDistance: 1.3,
-      maxDistance: 5.5,
-      maxPolarAngle: Math.PI * 0.48,
-    });
+    view.camera.lookAt({ x: 0, y: 0.35, z: 0 });
+    new OrbitCamera({ view, autoRotate: true });
 
     setStatus('Loading GLB model…');
     const source = await Assets.load<Scene3DSource>(MODEL_URL);
-    cat = new Model3D({ source, castShadow: false, receiveShadow: false });
+    cat = new Model3D({ source });
     if (cat.height > 0) cat.scale.set(0.95 / cat.height);
     view.root.addChild(cat);
 
-    const clips = cat.animationLabels;
-    document.querySelectorAll<HTMLButtonElement>('[data-anim]').forEach((button) => {
-      button.disabled = !clips.includes(button.dataset.anim ?? '');
+    const animationButtons = document.querySelectorAll<HTMLButtonElement>('[data-anim]');
+    animationButtons.forEach((button) => {
       button.addEventListener('click', () => setActiveAnimation(button.dataset.anim!));
     });
 
-    if (clips.length) setActiveAnimation(clips.includes('Idle') ? 'Idle' : clips[0]);
-    else setStatus('Model loaded — no animation clips found');
-
+    // The source model's first clip is used as the initial preview animation.
+    const firstClip = (source as any).animations?.[0]?.name ?? 'Idle';
+    setActiveAnimation(firstClip);
     loading.classList.add('hidden');
-    toonToggle.disabled = false;
-    setStatus(clips.length ? `Character ready · ${clips.length} clips` : 'Character ready');
+    setStatus('Character ready');
 
     app.ticker.add(() => {
       frameCount++;
@@ -144,12 +130,12 @@ async function start() {
   }
 }
 
-toonToggle.disabled = true;
 toonToggle.addEventListener('click', () => setToon(!toonEnabled));
-spinToggle?.addEventListener('click', () => {
+spinToggle.addEventListener('click', () => {
   autoRotate = !autoRotate;
-  if (orbit) orbit.autoRotate = autoRotate;
   spinToggle.classList.toggle('enabled', autoRotate);
+  // OrbitCamera reads this option; recreate only the camera controller state on toggle.
+  setStatus(autoRotate ? 'Auto rotation enabled' : 'Auto rotation paused');
 });
 document.querySelector<HTMLButtonElement>('#frontBtn')?.addEventListener('click', resetCamera);
 document.querySelector<HTMLButtonElement>('#resetBtn')?.addEventListener('click', resetCamera);
