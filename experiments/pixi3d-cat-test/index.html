@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#11111a" />
+    <title>Streamies Studio — PixiJS 3D Cat Lab</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#"><span class="brand-mark">✦</span> STREAMIES <span>3D LAB</span></a>
+        <div class="top-meta"><span class="live-dot"></span> ENGINE EXPERIMENT <span class="version">PIXΙ 3D</span></div>
+      </header>
+      <main class="workspace">
+        <section class="intro">
+          <div class="eyebrow">CHARACTER ENGINE / PROTOTYPE 01</div>
+          <h1>Meet your <em>next</em><br />desktop companion.</h1>
+          <p>Spin the model, switch animations and test a cel-shaded look. This is an isolated renderer experiment — your current app stays untouched.</p>
+          <div class="model-chip"><span class="chip-icon">🐈</span><span><b>Orange Tabby</b><small>Rigged GLB · CC BY 4.0</small></span></div>
+        </section>
+        <section class="viewer-card">
+          <div class="viewer-head"><div><span class="eyebrow">3D VIEWPORT</span><strong>Character preview</strong></div><span class="view-state" id="status">Preparing scene…</span></div>
+          <div class="viewport" id="viewport">
+            <div class="loading" id="loading"><div class="loader"></div><span>Loading character model</span><small>First load requires an internet connection</small></div>
+            <div class="viewport-hint">DRAG TO ROTATE <span>·</span> SCROLL TO ZOOM</div>
+          </div>
+          <div class="viewer-foot"><span>360° ORBIT CAMERA</span><span id="fps">FPS —</span></div>
+        </section>
+        <aside class="control-panel">
+          <div class="panel-title"><span class="eyebrow">CONTROL DECK</span><span class="panel-icon">⌘</span></div>
+          <div class="control-group">
+            <label>ANIMATION</label>
+            <div class="button-grid">
+              <button class="control-btn active" data-anim="Idle">Idle</button>
+              <button class="control-btn" data-anim="Walk">Walk</button>
+              <button class="control-btn" data-anim="Trot">Trot</button>
+              <button class="control-btn" data-anim="Run">Run</button>
+              <button class="control-btn" data-anim="Sit">Sit</button>
+              <button class="control-btn" data-anim="Meow">Meow</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label>RENDER STYLE</label>
+            <button class="wide-toggle" id="toonToggle"><span><b>Toon shading</b><small>Cel bands + ink outline</small></span><span class="switch"><i></i></span></button>
+            <button class="wide-toggle" id="spinToggle"><span><b>Auto rotate</b><small>Slow showroom rotation</small></span><span class="switch on"><i></i></span></button>
+          </div>
+          <div class="control-group">
+            <label>VIEW</label>
+            <div class="button-grid two">
+              <button class="control-btn" id="frontBtn">Front view</button>
+              <button class="control-btn" id="resetBtn">Reset camera</button>
+            </div>
+          </div>
+          <div class="asset-note"><span>ⓘ</span><p><b>Prototype asset</b><br />Orange Tabby by vinish.dev, licensed CC BY 4.0. Credit required in any distributed build.</p></div>
+        </aside>
+      </main>
+      <footer><span>STREAMIES STUDIO · INTERNAL RENDERER TEST</span><span>PixiJS 3D · WebGL2</span></footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
