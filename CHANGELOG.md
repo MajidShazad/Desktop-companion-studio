@@ -3,6 +3,13 @@
 Every release of Streamies Studio (called My Desktop Companion before v4.5.0). The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v4.6.1 — Outfit and emote fixes
+
+- Emote arms (wave, hype, clap, salute and the rest) now wear the outfit's sleeve colour instead of bare fur
+- Emote arms are a little thicker so they match the chibi body
+- Ghost skin no longer shows the cat's tail under the sheet
+- Siamese and Ragdoll face masks are crisp instead of a blurry smudge
+
 ## v4.6.0 — Emotes, pick-ups and achievements
 **Your cat got 37 new emotes and reactions, and you can pick her up.**
 

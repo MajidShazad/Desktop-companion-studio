@@ -6,7 +6,7 @@
 'use strict';
 const NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
-const INK = '#2a1c19', FUR = 'var(--fur,#0B0B0B)', CREAM = '#FFF7E6', OL = '#ffffff';
+const INK = '#2a1c19', FUR = 'var(--fur,#0B0B0B)', SLEEVE = 'var(--armc,var(--fur,#0B0B0B))', PAWC = 'var(--pawc,var(--fur,#0B0B0B))', CREAM = '#FFF7E6', OL = '#ffffff';
 const FONT = "'Lilita One','Arial Black',Impact,sans-serif";
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -248,7 +248,7 @@ function grabAppPaw() {
   if (pund) pund.style.display = ''; PAW_PALM = c.innerHTML;
 }
 function armDraw(S, P, o = {}) {
-  const ps = (o.ps || 1) * .85, bend = (o.bend == null ? 30 : o.bend) * .8;
+  const ps = (o.ps || 1) * .95, bend = (o.bend == null ? 30 : o.bend) * .8;
   const mx = (S[0] + P[0]) / 2, my = (S[1] + P[1]) / 2, dx0 = P[0] - S[0], dy0 = P[1] - S[1], L0 = Math.hypot(dx0, dy0) || 1;
   const C = [mx - dy0 / L0 * bend, my + dx0 / L0 * bend];
   let ux = P[0] - C[0], uy = P[1] - C[1]; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
@@ -260,12 +260,12 @@ function armDraw(S, P, o = {}) {
   if (o.thumb) {                                   // fist held sideways, a chubby toe sticking up as the thumb
     const right = S[0] > 1000; ang = right ? 90 : -90;
     const tx = right ? 1 : -1;
-    thumb = `<ellipse cx="${-36 * tx}" cy="12" rx="16" ry="10" fill="${FUR}" stroke="var(--ink,#2a1c19)" stroke-width="6"/><ellipse cx="${-46 * tx}" cy="12" rx="4.5" ry="4" fill="var(--bean,#f4a0b0)"/>`;
+    thumb = `<ellipse cx="${-36 * tx}" cy="12" rx="16" ry="10" fill="${PAWC}" stroke="var(--ink,#2a1c19)" stroke-width="6"/><ellipse cx="${-46 * tx}" cy="12" rx="4.5" ry="4" fill="var(--bean,#f4a0b0)"/>`;
   }
   const paw = (o.palm && !o.thumb) ? PAW_PALM : PAW_BACK;
   return `<path d="${d}" stroke="var(--ink,#2a1c19)" stroke-width="${f1(w + 7)}" fill="none" stroke-linecap="round"/>` +
-    `<path d="${d}" stroke="${FUR}" stroke-width="${f1(w)}" fill="none" stroke-linecap="round"/>` +
-    `<circle cx="${f1(S[0])}" cy="${f1(S[1])}" r="${f1(w * .5 + 6)}" fill="${FUR}"/>` +
+    `<path d="${d}" stroke="${SLEEVE}" stroke-width="${f1(w)}" fill="none" stroke-linecap="round"/>` +
+    `<circle cx="${f1(S[0])}" cy="${f1(S[1])}" r="${f1(w * .5 + 6)}" fill="${SLEEVE}"/>` +
     `<g transform="translate(${f1(Wr[0])} ${f1(Wr[1])}) rotate(${f1(ang)}) scale(${ps.toFixed(3)})">${thumb}${paw}</g>`;
 }
 

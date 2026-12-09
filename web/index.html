@@ -658,7 +658,7 @@ function buildArt(c){
  // ----- defs: fur gradients
  const bg=G.body.g;const ery0=(s_,e_)=>.66*EYE_ST[s_].ry*e_;
  let defs=gradDef('gr_head',G.head.g,FUR,FURD)+gradDef('gr_body',bg,FUR,FURD)+gradDef('gr_tail',G.tail.g,TAILC,TAILD)+gradDef('gr_ear',G.ear.l.g||G.head.g,EARC,EARD)+gradDef('gr_earR',(G.ear.r&&G.ear.r.g)||G.head.g,'var(--earRc,'+EARC+')',EARD);
- defs+='<radialGradient id="gr_mask" cx="824" cy="1600" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(824 1600) scale(235 170) translate(-824 -1600)"><stop offset="0" style="stop-color:var(--pc_mask,#5c4636);stop-opacity:.95"/><stop offset=".55" style="stop-color:var(--pc_mask,#5c4636);stop-opacity:.8"/><stop offset="1" style="stop-color:var(--pc_mask,#5c4636);stop-opacity:0"/></radialGradient>';
+ defs+='<radialGradient id="gr_mask" cx="824" cy="1600" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(824 1600) scale(235 170) translate(-824 -1600)"><stop offset="0" style="stop-color:var(--pc_mask,#5c4636);stop-opacity:1"/><stop offset=".8" style="stop-color:var(--pc_mask,#5c4636);stop-opacity:1"/><stop offset=".92" style="stop-color:var(--pc_mask,#5c4636);stop-opacity:.75"/><stop offset="1" style="stop-color:var(--pc_mask,#5c4636);stop-opacity:0"/></radialGradient>';
  if(c.tex&&c.tex!=='none')defs+='<pattern id="tx_p" width="96" height="96" patternUnits="userSpaceOnUse"><image href="'+texTile(c.tex)+'" width="96" height="96"/></pattern>';
  const hM=xf(G,G.head.M);ART.ery=ery0(st,es);
  defs+='<clipPath id="cp_head"><path d="'+HDP+'"/></clipPath><clipPath id="cp_tail"><path d="'+G.tail.d+'" transform="'+xf(G,G.tail.M)+'"/></clipPath>';
@@ -731,6 +731,7 @@ $('body_path').insertAdjacentHTML('afterend','<g data-bz="1" clip-path="url(#cp_
  hd.insertAdjacentHTML('afterend','<g data-bz="1"><g transform="'+hM+'"><g clip-path="url(#cp_head)">'+overlay('head')+blush+headTex+'</g></g>'+flaps+'</g>');
  // whiskers visibility
  {const cover=['ghost','knighthelm'].includes(c.hat||HAT_BY_BREED[c.sp]);for(const i of['left_hair','right_hair'])$(i).style.display=(c.whiskers===false||cover)?'none':''}
+ {const tl=$('tail');if(tl)tl.style.display=(c.outfit==='ghost')?'none':''}
  [[HD.L,0],[HD.R,1]].forEach(([a,i])=>{a.paw.innerHTML=PAWSVG;a.pc=[0,0]});
  buildAcc(c);buildHat(c,hM,hcx,htop,hk,ex,ecy,erx);{let mx=-1e9,my=0;for(const p of BODYP)if(p[1]>1200&&p[1]<1270&&p[0]>mx){mx=p[0];my=p[1]}TLP.base=[mx-40,Math.min(1270,my+16)];TLP.el=null}
  patchOutlines();
