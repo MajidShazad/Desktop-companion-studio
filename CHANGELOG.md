@@ -3,6 +3,20 @@
 Every release of Streamies Studio (called My Desktop Companion before v4.5.0). The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v4.7.0 — New desk, cuter hands
+**Your cat sits in a bigger chair at a neater desk, with hands that match her body.**
+
+- Hands are the same thick, soft shape everywhere: typing, mouse and every emote. Raised hands are shorter and chibi, and paws are a little smaller
+- Arms no longer have a dark outline, so they blend into the body and outfit; every outfit sleeve gets a darker cuff at the wrist
+- Arms never stretch: when a paw reaches far, her whole body leans and slides that way instead
+- Keyboard, mouse and mouse pad are smaller and centred under the cat. The mouse sits beside the keyboard in the middle of the pad
+- The mouse paw rests on the back of the mouse and stays there while you move and click
+- The cat is 10% smaller, so she sits in a big comfy chair
+- The white sticker outline is gone from the cat, keyboard and mouse
+- Eyes look straight ahead instead of slightly cross-eyed
+- Cowboy and firefighter hats sit lower and fit the head
+- Pick-up: she holds the keyboard by its edges, the mouse hangs on a short cable and lands next to the pad, and she leans over to fix it
+
 ## v4.6.1 — Outfit and emote fixes
 
 - Emote arms (wave, hype, clap, salute and the rest) now wear the outfit's sleeve colour instead of bare fur

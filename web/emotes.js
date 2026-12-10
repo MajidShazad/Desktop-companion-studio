@@ -248,24 +248,31 @@ function grabAppPaw() {
   if (pund) pund.style.display = ''; PAW_PALM = c.innerHTML;
 }
 function armDraw(S, P, o = {}) {
-  const ps = (o.ps || 1) * .95, bend = (o.bend == null ? 30 : o.bend) * .8;
+  // Same limb as the typing arms: a tapered tube (22.5..31.5 half-width), sleeve -> darker cuff -> fur at the wrist,
+  // and the same big mitten paw. Raised arms are shortened so they read chibi, not lanky.
+  const ps = (o.ps || 1) * .944, bend = (o.bend == null ? 30 : o.bend) * .8;
+  if (P[1] < S[1] - 110) { const k = .8; P = [S[0] + (P[0] - S[0]) * k, S[1] + (P[1] - S[1]) * k]; }
+  { const d = Math.hypot(P[0] - S[0], P[1] - S[1]), M = 190; if (d > M) P = [S[0] + (P[0] - S[0]) * M / d, S[1] + (P[1] - S[1]) * M / d]; } // never lanky
   const mx = (S[0] + P[0]) / 2, my = (S[1] + P[1]) / 2, dx0 = P[0] - S[0], dy0 = P[1] - S[1], L0 = Math.hypot(dx0, dy0) || 1;
   const C = [mx - dy0 / L0 * bend, my + dx0 / L0 * bend];
   let ux = P[0] - C[0], uy = P[1] - C[1]; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
-  const Wr = [P[0] - ux * 16 * ps, P[1] - uy * 16 * ps];                   // wrist, so the paw centre lands on P
-  const d = `M${f1(S[0])} ${f1(S[1])} Q${f1(C[0])} ${f1(C[1])} ${f1(Wr[0])} ${f1(Wr[1])}`;
-  const w = 37 * ps;
+  const Wr = [P[0] - ux * 16 * ps, P[1] - uy * 16 * ps];
+  const Q = t => { const a = 1 - t; return [a * a * S[0] + 2 * a * t * C[0] + t * t * Wr[0], a * a * S[1] + 2 * a * t * C[1] + t * t * Wr[1]]; };
+  const D = t => { const x = 2 * (1 - t) * (C[0] - S[0]) + 2 * t * (Wr[0] - C[0]), y = 2 * (1 - t) * (C[1] - S[1]) + 2 * t * (Wr[1] - C[1]), l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+  const HW = t => 22.5 + 9 * Math.pow(1 - t, 1.4);
+  const band = (t0, t1, pad) => { let L = '', R = []; const n = 12; for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n, p = Q(t), d = D(t), w = HW(t) + pad; L += (i ? 'L' : 'M') + f1(p[0] - d[1] * w) + ' ' + f1(p[1] + d[0] * w); R.unshift(f1(p[0] + d[1] * w) + ' ' + f1(p[1] - d[0] * w)); } return L + 'L' + R.join('L') + 'Z'; };
   let ang = Math.atan2(uy, ux) * 180 / Math.PI - 90;
   let thumb = '';
-  if (o.thumb) {                                   // fist held sideways, a chubby toe sticking up as the thumb
+  if (o.thumb) {
     const right = S[0] > 1000; ang = right ? 90 : -90;
     const tx = right ? 1 : -1;
     thumb = `<ellipse cx="${-36 * tx}" cy="12" rx="16" ry="10" fill="${PAWC}" stroke="var(--ink,#2a1c19)" stroke-width="6"/><ellipse cx="${-46 * tx}" cy="12" rx="4.5" ry="4" fill="var(--bean,#f4a0b0)"/>`;
   }
   const paw = (o.palm && !o.thumb) ? PAW_PALM : PAW_BACK;
-  return `<path d="${d}" stroke="var(--ink,#2a1c19)" stroke-width="${f1(w + 7)}" fill="none" stroke-linecap="round"/>` +
-    `<path d="${d}" stroke="${SLEEVE}" stroke-width="${f1(w)}" fill="none" stroke-linecap="round"/>` +
-    `<circle cx="${f1(S[0])}" cy="${f1(S[1])}" r="${f1(w * .5 + 6)}" fill="${SLEEVE}"/>` +
+  const CUFF = 'var(--cuffc,' + SLEEVE + ')';
+  return ``+
+    `<path d="${band(0, .8, 0)}" fill="${SLEEVE}"/><path d="${band(.79, .93, 0)}" fill="${CUFF}"/><path d="${band(.92, 1, 0)}" fill="${PAWC}"/>` +
+    `<circle cx="${f1(S[0])}" cy="${f1(S[1])}" r="${f1(HW(0))}" fill="${SLEEVE}"/>` +
     `<g transform="translate(${f1(Wr[0])} ${f1(Wr[1])}) rotate(${f1(ang)}) scale(${ps.toFixed(3)})">${thumb}${paw}</g>`;
 }
 
@@ -722,9 +729,13 @@ def('yawn', 'reactions', 'Yawn + stretch', { dur: 3, keyU: .4, face: 'sleepy', f
 } });
 
 /* ---------------- lift / drop / recover ---------------- */
-const KB0 = { corner: [1240, 1350], grip: [1000, 1238], c: [1000, 1296], bot: [1000, 1362], left: [752, 1300], right: [1250, 1300] };
-const MOUSE0 = { top: [672, 1332], c: [672, 1378] };
-const SCATTER = { kb: [38, 26, -9, 1000, 1296], mat: [-26, 18, 3, 946, 1337], mouse: [-50, 36, 168, 672, 1378] };
+// desk geometry: points were authored on the old big desk; KM/MM map them onto the current smaller, centred desk
+const KM = (x, y) => [840.7 + (x - 744.4) * .7, 1239.3 + (y - 1229) * .7];
+const MM = (x, y) => [792.6 + (x - 676) * .4515, 1285 + (y - 1378) * .4515];
+const MAT0 = [980, 1303];
+const KB0 = { corner: KM(1240, 1350), grip: KM(1000, 1238), c: KM(1000, 1296), bot: KM(1000, 1362), left: KM(752, 1300), right: KM(1250, 1300) };
+const MOUSE0 = { top: MM(670, 1320), c: MM(670, 1395) };
+const SCATTER = { kb: [27, 18, -9, ...KB0.c], mat: [-18, 12, 3, ...MAT0], mouse: [-28, 22, 168, ...MOUSE0.c] };
 const REACTIONS = {
   hey: { label: 'HEY!! (angry)', face: 'angry', draw(F, t) { F.hide.add('mouth'); F.H.push(mouthDraw('D', t, { open: .6 }), vein(1110, 830, 26, 1)); F.ears = [-30, 30]; F.head.x = Math.sin(t * 30) * 3;
     F.arms[1] = { P: [1200, 960 + Math.sin(t * 22) * 16], bend: 50, rot: -10, fist: true }; const [x, y] = headRoot(840, 760); F.A.push(bubble(x - 60, y - 60, 'HEY!!', 60, 1, back(seg(t, 0, .3)))); } },
@@ -777,7 +788,7 @@ const now = () => performance.now() / 1000;
 
 function deskPose(p) { return pose(p[0], p[1], p[2], p[3], p[4]); }
 function lerpPose(a, b, u) { return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u), a[3], a[4]]; }
-const HOME = { kb: [0, 0, 0, 1000, 1296], mat: [0, 0, 0, 946, 1337], mouse: [0, 0, 0, 672, 1378] };
+const HOME = { kb: [0, 0, 0, ...KB0.c], mat: [0, 0, 0, ...MAT0], mouse: [0, 0, 0, ...MOUSE0.c] };
 
 function liftFrame(F, dt) {
   const t = now();
@@ -820,7 +831,7 @@ function liftFrame(F, dt) {
     const mk = catM.translate(...KB0.grip).rotate(L.aK).translate(-KB0.grip[0], -KB0.grip[1]);
     // mouse pad slides off and drops out of sight, chair tips back and vanishes
     const mf = seg(st, .05, .9), cf = seg(st, 0, .8);
-    const mm = new DOMMatrix().translate(-40 * mf, 760 * mf * mf).translate(946, 1337).rotate(24 * mf).translate(-946, -1337);
+    const mm = new DOMMatrix().translate(-40 * mf, 760 * mf * mf).translate(...MAT0).rotate(24 * mf).translate(-MAT0[0], -MAT0[1]);
     F.matOp = 1 - sm(seg(st, .45, .9));
     F.chairM = new DOMMatrix().translate(0, -40 * Math.sin(cf * Math.PI) + 180 * cf * cf).translate(1010, 1300).rotate(-32 * easeOut(cf)).scale(1 - .4 * cf).translate(-1010, -1300); F.chairOp = 1 - sm(seg(cf, .3, 1));
     F.desk = { kb: mk, mat: mm, mouse: mouseDangle(mk, catM, L.cord, L.aMo) };
@@ -845,7 +856,7 @@ function liftFrame(F, dt) {
     F.cat.x = L.x * (1 - sm(s / .3));
     // desk landing -> scattered, with a little bounce
     const land = easeOut(seg(s, 0, .28)), bnc = Math.sin(seg(s, .28, .5) * Math.PI) * (1 - seg(s, .28, .5));
-    let kbP = lerpPose([0, 0, L.aK, 1000, 1296], SCATTER.kb, land), matP = HOME.mat.slice(), moP = lerpPose(HOME.mouse, SCATTER.mouse, land);
+    let kbP = lerpPose([0, 0, L.aK, ...KB0.c], SCATTER.kb, land), matP = HOME.mat.slice(), moP = lerpPose(HOME.mouse, SCATTER.mouse, land);
     const mr = seg(s, .15, .65), cr = seg(s, .05, .8);
     matP[1] = 320 * (1 - back(mr)); F.matOp = sm(seg(s, .15, .3));
     F.chairM = new DOMMatrix().translate(0, 260 * (1 - easeOut(cr))).translate(1010, 1080).rotate(-200 * (1 - back(cr))).translate(-1010, -1080); F.chairOp = sm(seg(s, .05, .25));
@@ -870,37 +881,37 @@ function liftFrame(F, dt) {
     kbP = lerpPose(kbP, HOME.kb, tidy);
     // mouse: flip over, then slide home
     const flip = sm(seg(mouseFix, 0, .35)), slide = sm(seg(mouseFix, .35, 1));
-    if (mouseFix > 0) { moP = [lerp(SCATTER.mouse[0], -30, flip), lerp(SCATTER.mouse[1], 20, flip) - 40 * Math.sin(flip * Math.PI), lerp(SCATTER.mouse[2], 360, flip), 672, 1378];
-      moP = lerpPose(moP, [0, 0, 360, 672, 1378], slide); }
+    if (mouseFix > 0) { moP = [lerp(SCATTER.mouse[0], -30, flip), lerp(SCATTER.mouse[1], 20, flip) - 40 * Math.sin(flip * Math.PI), lerp(SCATTER.mouse[2], 360, flip), ...MOUSE0.c];
+      moP = lerpPose(moP, [0, 0, 360, ...MOUSE0.c], slide); }
     const mk = deskPose(kbP), mm = deskPose(matP), mo = deskPose(moP);
     F.desk = { kb: mk, mat: mm, mouse: mo };
     if (s >= 5.0 && s < 8.9) {
       const q = s - 5.0, [SL, SR] = shoulders();
-      const kL = mapPt(mk, 800, 1262), kR = mapPt(mk, 1200, 1262), mt = mapPt(mo, 672, 1350);
+      const kL = mapPt(mk, ...KM(800, 1262)), kR = mapPt(mk, ...KM(1200, 1262)), mt = mapPt(mo, ...MM(672, 1350));
       const reach = sm(seg(q, 0, .45));
       const restL = [900, 1272], restR = [1100, 1272];
       let PL = [lerp(restL[0], kL[0], reach), lerp(restL[1], kL[1], reach)], PR = [lerp(restR[0], kR[0], reach), lerp(restR[1], kR[1], reach)];
-      if (q > 1.6 && q < 3.2) { const m = sm(seg(q, 1.6, 1.9)) * (1 - sm(seg(q, 3.0, 3.2))); PL = [lerp(PL[0], mt[0], m), lerp(PL[1], mt[1], m)]; }
+      if (q > 1.6 && q < 3.2) { const m = sm(seg(q, 1.6, 1.9)) * (1 - sm(seg(q, 3.0, 3.2))); PL = [lerp(PL[0], mt[0], m), lerp(PL[1], mt[1], m)]; F.cat.x -= 38 * m; F.catRot = -4 * m; F.pivot = [1000, 1290]; }
       if (q > 3.2) { const pat = Math.abs(Math.sin((q - 3.2) * 14)) * (1 - armsHome); PL[1] -= 16 * pat; PR[1] -= 16 * pat; }
       const back2 = armsHome; PL = [lerp(PL[0], 885, back2), lerp(PL[1], 1285, back2)]; PR = [lerp(PR[0], 1090, back2), lerp(PR[1], 1282, back2)];
       if (armsHome < .98) F.arms = [{ P: PL, bend: 24, rot: 8 }, { P: PR, bend: -24, rot: -8 }];
       if (q > 3.2) { F.A.push(sparkle(1250, 1220, 22 * Math.sin(seg(q, 3.2, 3.9) * Math.PI), 1, '#FFD43B'), sparkle(740, 1240, 16 * Math.sin(seg(q, 3.3, 3.9) * Math.PI), 1, '#FFD43B'));
         F.hide.add('eyes'); F.H.push(eyesDraw('happy', q)); }
     }
-    if (s < 5.0) { const kL = mapPt(mk, 812, 1262), kR = mapPt(mk, 1188, 1262);
+    if (s < 5.0) { const kL = mapPt(mk, ...KM(812, 1262)), kR = mapPt(mk, ...KM(1188, 1262));
       if (!F.arms[0]) F.arms[0] = { P: kL, bend: 24, rot: 8 }; if (!F.arms[1]) F.arms[1] = { P: kR, bend: -24, rot: -8 }; }
   }
 }
 function mouseDangle(mk, mm, c, a) {
   const A = mapPt(mk, ...KB0.left);
   const onMat = mapPt(mm, ...MOUSE0.top);
-  const Lc = 150 * c, hang = [A[0] + Math.sin(a * Math.PI / 180) * Lc - 30 * c, A[1] + Math.cos(a * Math.PI / 180) * Lc];
+  const Lc = 85 * c, hang = [A[0] + Math.sin(a * Math.PI / 180) * Lc - 12 * c, A[1] + Math.cos(a * Math.PI / 180) * Lc];
   const P = [lerp(onMat[0], hang[0], c), lerp(onMat[1], hang[1], c)];
   const rot = lerp(0, -a, c);
   const m = new DOMMatrix().translate(P[0] - MOUSE0.top[0], P[1] - MOUSE0.top[1]).translate(...MOUSE0.top).rotate(rot).translate(-MOUSE0.top[0], -MOUSE0.top[1]);
   if (c > .05) {
     const T0 = mapPt(m, ...MOUSE0.top), mx = (A[0] + T0[0]) / 2 + 20, my = (A[1] + T0[1]) / 2 + 30;
-    BFcord = `<path d="M${f1(A[0])} ${f1(A[1])} Q${f1(mx)} ${f1(my)} ${f1(T0[0])} ${f1(T0[1])}" fill="none" stroke="${OL}" stroke-width="14" stroke-linecap="round"/><path d="M${f1(A[0])} ${f1(A[1])} Q${f1(mx)} ${f1(my)} ${f1(T0[0])} ${f1(T0[1])}" fill="none" stroke="#3b3f4d" stroke-width="7" stroke-linecap="round"/>`;
+    BFcord = `<path d="M${f1(A[0])} ${f1(A[1])} Q${f1(mx)} ${f1(my)} ${f1(T0[0])} ${f1(T0[1])}" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M${f1(A[0])} ${f1(A[1])} Q${f1(mx)} ${f1(my)} ${f1(T0[0])} ${f1(T0[1])}" fill="none" stroke="#3b3f4d" stroke-width="7" stroke-linecap="round"/>`;
   }
   return m;
 }

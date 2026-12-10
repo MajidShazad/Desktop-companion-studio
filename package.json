@@ -1,7 +1,7 @@
 {
   "name": "my-desktop-companion",
   "productName": "Streamies Studio",
-  "version": "4.6.1",
+  "version": "4.7.0",
   "private": true,
   "description": "Typing-reactive desktop companion overlay for streamers",
   "scripts": {
