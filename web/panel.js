@@ -13,7 +13,7 @@
       getState: async () => { try { const s = JSON.parse(localStorage.getItem(K) || 'null'); return s ? { ...s, rewards: { xp } } : null; } catch (e) { return null; } },
       setState: s => { try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {} },
       test: () => {}, layout: () => {}, displays: async () => ['Display 1 (1920×1080) · main'], onLayout: () => {},
-      update: { get: async () => ({ state: 'dev', version: '5.0.0' }), check: () => {}, install: () => {}, onStatus: () => {} },
+      update: { get: async () => ({ state: 'dev', version: '5.1.0' }), check: () => {}, install: () => {}, onStatus: () => {} },
       hide: () => {}, win: () => {}, onInput: () => {}, onRewards: cb => { rw = cb; }, quit: () => {},
     };
   })();
@@ -43,6 +43,17 @@
   const play = n => { toPv({ t: 'play', n }); B.test(n); Sc.writeStats(s => { s.clips; }); };
   $$('[data-demo]').forEach(b => b.onclick = () => toPv({ t: 'demo', n: b.dataset.demo }));
   const BGS = [['night', 'Night'], ['day', 'Day'], ['studio', 'Studio'], ['green', 'Green'], ['checker', 'Clear']];
+  // ---- size: one slider for the whole companion (the app window scales; the preview zooms to match)
+  const sizeR = $('#sizeR');
+  function showSize(v, send) {
+    v = Math.max(.3, Math.min(2.5, Math.round(v * 20) / 20)); sizeR.value = v; pct(sizeR); $('#sizeV').textContent = Math.round(v * 100) + '%';
+    $('#pv').style.transform = `scale(${Math.max(.45, Math.min(1.25, v)).toFixed(3)})`;
+    if (send) { S.layout.scale = v; clearTimeout(showSize.t); showSize.t = setTimeout(() => { B.layout('scale', v); if (MOCK) save(); }, 60); }
+    const lr = $('#scaleR'); if (lr && lr !== document.activeElement) { lr.value = v; pct(lr); const lv = $('#scaleV'); if (lv) lv.textContent = Math.round(v * 100) + '%'; }
+  }
+  sizeR.oninput = () => showSize(+sizeR.value, true);
+  $('#sizeDn').onclick = () => showSize(+sizeR.value - .1, true); $('#sizeUp').onclick = () => showSize(+sizeR.value + .1, true);
+  setTimeout(() => showSize(+(S.layout && S.layout.scale) || 1, false));
   const pvBg = $('#pvBg');
   pvBg.innerHTML = BGS.map(([k, l]) => `<button role="radio" data-bg="${k}">${l}</button>`).join('');
   const setBg = k => { $('#pvStage').dataset.bg = k; pvBg.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.bg === k); b.setAttribute('aria-checked', b.dataset.bg === k); }); };
@@ -139,26 +150,26 @@
         <div class="card hov stat"><span class="n">${Object.keys(S.progress.done).length}/${Sc.CHALLENGES.length}</span><span class="l">Achievements</span></div></div>
       <section class="card" style="margin-top:14px"><h3>Quick play</h3><div class="quick">${['wave2', 'pads', 'eat', 'yap', 'scratch', 'stretch', 'lookAround', 'love'].map(k => `<button class="btn ghost" data-play="${k}">${esc(Sc.CLIPS.find(x => x[0] === k)[1])}</button>`).join('')}</div></section>
       <section class="card new" style="margin-top:14px"><h3>New in 5.0</h3><ul>
-        <li><b>A new cat</b> with drawn paws, toe bones, skinned ears, a dynamic tail and 40 animations.</li>
-        <li><b>Toon rendering</b>: cel shading, gloss and rim light baked on your GPU, plus textures.</li>
+        <li><b>A new cat</b> with drawn paws, toe bones, skinned ears, a dynamic tail and 42 animations.</li>
+        <li><b>Flat look</b> with 11 patterns (tabby, spots, leopard, hearts…) and 7 textures.</li>
         <li><b>Real customization</b>: 9 coats, 9 eye styles, lashes, head + body types, tail styles, a silhouette.</li>
-        <li><b>Key hover + hold</b> pop-ups, mouse click + scroll reactions, heavy breathing after long typing.</li>
+        <li><b>Bouncy key pop-ups</b>, a size slider, mouse click + scroll reactions, heavy breathing after long typing.</li>
         <li><b>Fresh achievements</b>: everything starts at zero, and they are much harder now.</li></ul></section>`;
     el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
     el.querySelectorAll('[data-play]').forEach(b => b.onclick = () => play(b.dataset.play));
   }
 
   // ---- customize
-  const SUBS = [['colours', 'Colours'], ['eyes', 'Eyes'], ['shape', 'Head + body'], ['tail', 'Tail'], ['sil', 'Silhouette'], ['render', 'Rendering']];
+  const SUBS = [['colours', 'Colours'], ['eyes', 'Eyes'], ['shape', 'Head + body'], ['tail', 'Tail'], ['sil', 'Silhouette'], ['pattern', 'Pattern + texture']];
   function custom(el) {
     el.innerHTML = head('Customize', 'Every change shows in the preview at once and on your desktop a moment later.', '<button class="btn ghost sm" id="resetLook">Reset this tab</button>');
     const tabs = document.createElement('div'); tabs.className = 'tabs'; tabs.innerHTML = SUBS.map(([k, l]) => `<button class="tab ${k === sub ? 'on' : ''}" data-sub="${k}">${l}</button>`).join('');
     tabs.onclick = e => { const b = e.target.closest('[data-sub]'); if (b) { sub = b.dataset.sub; render(); } };
     el.appendChild(tabs);
-    const L = () => C().look, T = () => C().tail, SI = () => C().sil, R = () => C().toon;
+    const L = () => C().look, T = () => C().tail, SI = () => C().sil, R = () => C().skin;
     const lookChange = k => { if (k !== 'variant' && ['fur', 'cream', 'pink', 'pad', 'eye'].includes(k)) L().variant = 'custom'; edit(); save(); };
     $('#resetLook').onclick = () => {
-      if (sub === 'tail') C().tail = Sc.clone(Sc.tail); else if (sub === 'sil') C().sil = Sc.clone(Sc.sil); else if (sub === 'render') C().toon = Sc.clone(Sc.toon);
+      if (sub === 'tail') C().tail = Sc.clone(Sc.tail); else if (sub === 'sil') C().sil = Sc.clone(Sc.sil); else if (sub === 'pattern') C().skin = Sc.clone(Sc.skin);
       else { const keep = Sc.clone(Sc.look); const groups = { colours: ['variant', 'fur', 'cream', 'pink', 'pad', 'eye'], shape: ['headType', 'headScale', 'bodyType', 'bodyW', 'bodyH', 'armStraight', 'breathMode', 'breathDepth'] };
         const ks = groups[sub] || Object.keys(keep).filter(k => !groups.colours.includes(k) && !groups.shape.includes(k)); ks.forEach(k => L()[k] = keep[k]);
         if (sub === 'colours') { C().tail.base = keep.fur; C().tail.tip = keep.cream; C().tail.stripes = 0; } }
@@ -202,17 +213,16 @@
         { k: 'thick', l: 'Thickness', t: 'range', min: 0, max: 60, step: 1 }, { k: 'opacity', l: 'Opacity', t: 'range', min: .1, max: 1, step: .05 },
         { h: 'Placement' }, { k: 'x', l: 'Offset X', t: 'range', min: -120, max: 120, step: 1 }, { k: 'y', l: 'Offset Y', t: 'range', min: -120, max: 120, step: 1 }, { k: 'rot', l: 'Rotation', t: 'range', min: -30, max: 30, step: .5 }, { k: 'scale', l: 'Scale', t: 'range', min: .8, max: 1.3, step: .01 }, { k: 'desk', l: 'Include desk', t: 'check' }, { end: 1 }], SI, () => { edit(); save(); })));
     }
-    if (sub === 'render') {
-      const ch = k => { if (k === 'preset' && Sc.TOON[R().preset]) Object.assign(R(), Sc.TOON[R().preset]); else if (k !== 'preset') R().preset = 'custom'; edit(); save(); if (k === 'preset') render(); };
-      el.appendChild(card('Quality + style', 'Lighting is baked on your GPU, so even Ultra stays smooth while she animates.', controls([{ k: 'preset', l: 'Preset', t: 'seg', o: [['performance', 'Performance'], ['balanced', 'Balanced'], ['ultra', 'Ultra'], ['custom', 'Custom']] },
-        { k: 'style', l: 'Style', t: 'seg', o: [['flat', 'Flat'], ['enhanced', 'Toon'], ['advanced', '2.5D toon']] }, { k: 'fps', l: 'Frame rate', t: 'seg', num: 1, o: [[60, '60 fps'], [30, '30 fps']] }], R, ch)));
-      const grid = document.createElement('div'); grid.className = 'grid g2'; grid.style.marginTop = '14px';
-      grid.appendChild(card('Light + rim', '', controls([{ h: 'Lighting' }, { k: 'main', l: 'Main light', t: 'range', min: 0, max: 1.6, step: .05 }, { k: 'lightAz', l: 'Direction', t: 'range', min: 0, max: 359, step: 1 }, { k: 'lightEl', l: 'Height', t: 'range', min: 15, max: 80, step: 1 }, { k: 'shadow', l: 'Shadow', t: 'range', min: 0, max: 1, step: .02 }, { k: 'threshold', l: 'Shadow edge', t: 'range', min: .2, max: .75, step: .01 }, { k: 'ambient', l: 'Ambient', t: 'range', min: .2, max: .9, step: .02 }, { k: 'bands', l: 'Toon bands', t: 'range', min: 2, max: 4, step: 1 }, { end: 1 },
-        { h: 'Rim light' }, { k: 'rim', l: 'Intensity', t: 'range', min: 0, max: 1.5, step: .05 }, { k: 'rimColor', l: 'Colour', t: 'color' }, { k: 'rimDir', l: 'Direction', t: 'range', min: 0, max: 359, step: 1 }, { k: 'rimWidth', l: 'Thickness', t: 'range', min: 3, max: 24, step: 1 }, { k: 'vector', l: 'Live ear + arm shading', t: 'check' }, { end: 1 }], R, ch)));
-      grid.appendChild(card('Materials + texture', '', controls([{ h: 'Materials' }, { k: 'gloss', l: 'Glossiness', t: 'range', min: 0, max: 1, step: .05 }, { k: 'spec', l: 'Specular', t: 'range', min: 0, max: 1.5, step: .05 }, { k: 'outline', l: 'Outline', t: 'range', min: 0, max: 1, step: .05 }, { k: 'ao', l: 'Contact shadows', t: 'range', min: 0, max: 1, step: .05 }, { end: 1 },
-        { h: 'Texture' }, { k: 'texType', l: 'Type', t: 'select', num: 1, o: Sc.TEXTURES }, { k: 'texScale', l: 'Scale', t: 'range', min: .3, max: 4, step: .05 }, { k: 'texAngle', l: 'Angle', t: 'range', min: 0, max: 180, step: 1 }, { k: 'texContrast', l: 'Contrast', t: 'range', min: .2, max: 3, step: .05 },
-        { k: 'fur', l: 'On fur', t: 'range', min: 0, max: 1, step: .05 }, { k: 'texSkin', l: 'On muzzle + paws', t: 'range', min: 0, max: 1, step: .05 }, { k: 'detail', l: 'On desk', t: 'range', min: 0, max: 1, step: .05 }, { k: 'texEye', l: 'On eyes', t: 'range', min: 0, max: 1, step: .05 }, { end: 1 }], R, ch)));
-      el.appendChild(grid);
+    if (sub === 'pattern') {
+      const ch = () => { edit(); save(); };
+      const P = [['none', 'None'], ['tabby', 'Tabby'], ['stripes', 'Stripes'], ['spots', 'Spots'], ['leopard', 'Leopard'], ['patches', 'Patches'], ['dots', 'Polka dots'], ['hearts', 'Hearts'], ['stars', 'Stars'], ['sparkle', 'Sparkles'], ['checker', 'Checker'], ['zigzag', 'Zigzag']];
+      const X = [['none', 'None'], ['fur', 'Fur strands'], ['grain', 'Soft grain'], ['halftone', 'Halftone'], ['hatch', 'Hatching'], ['woven', 'Woven'], ['paper', 'Paper'], ['brush', 'Brush strokes']];
+      el.appendChild(card('Pattern', 'Flat colours with a pattern printed on the fur. It moves with her.', controls([{ k: 'pattern', t: 'chips', o: P },
+        { h: 'Pattern' }, { k: 'patAuto', l: 'Auto colour', t: 'check' }, { k: 'patColor', l: 'Colour', t: 'color' }, { k: 'patOpacity', l: 'Strength', t: 'range', min: .1, max: 1, step: .05 }, { k: 'patScale', l: 'Size', t: 'range', min: .4, max: 2.5, step: .05 }, { k: 'patAngle', l: 'Angle', t: 'range', min: -90, max: 90, step: 1 }, { end: 1 }], R,
+        k => { if (k === 'patColor') R().patAuto = false; ch(); if (k === 'pattern' || k === 'patColor') render(); })));
+      const t = card('Texture', 'A fine surface on top of the colour. Works with or without a pattern.', controls([{ k: 'texture', t: 'chips', o: X },
+        { h: 'Texture' }, { k: 'texAmt', l: 'Strength', t: 'range', min: .05, max: 1, step: .05 }, { k: 'texScale', l: 'Size', t: 'range', min: .4, max: 3, step: .05 }, { k: 'texCream', l: 'Also on muzzle + belly', t: 'check' }, { end: 1 }], R, k => { ch(); if (k === 'texture') render(); }));
+      t.style.marginTop = '14px'; el.appendChild(t);
     }
   }
 
@@ -247,7 +257,7 @@
 
   // ---- layout
   let LY = { x: 0, y: 0, scale: 1, catShown: true };
-  B.onLayout(u => { LY = { ...LY, ...u }; syncCatPill(); if (cur === 'layout') { const s = $('#scaleR'); if (s && !u.drag) { s.value = LY.scale; pct(s); $('#scaleV').textContent = Math.round(LY.scale * 100) + '%'; } } });
+  B.onLayout(u => { LY = { ...LY, ...u }; if (u.scale != null) showSize(u.scale, false); syncCatPill(); if (cur === 'layout') { const s = $('#scaleR'); if (s && !u.drag) { s.value = LY.scale; pct(s); $('#scaleV').textContent = Math.round(LY.scale * 100) + '%'; } } });
   function syncCatPill() { const p = $('#catToggle'); p.classList.toggle('on', LY.catShown !== false); p.querySelector('span').textContent = LY.catShown !== false ? 'Companion on' : 'Companion off'; }
   $('#catToggle').onclick = () => { LY.catShown = LY.catShown === false; B.layout('toggleCat', LY.catShown); syncCatPill(); };
   syncCatPill();
@@ -256,7 +266,7 @@
     el.innerHTML = head('Layout', 'Where she sits on your screen and how she behaves as a window.');
     const grid = document.createElement('div'); grid.className = 'grid g2';
     const size = card('Size + position', '', null);
-    size.insertAdjacentHTML('beforeend', `<div class="row"><label>Size</label><div class="ctl"><input type="range" id="scaleR" min=".3" max="2.5" step=".05" value="${LY.scale}"><span class="val" id="scaleV">${Math.round(LY.scale * 100)}%</span></div></div>
+    size.insertAdjacentHTML('beforeend', `<div class="row"><label>Size</label><div class="ctl"><input type="range" id="scaleR" min=".3" max="2.5" step=".05" value="${sizeR.value}"><span class="val" id="scaleV">${Math.round(sizeR.value * 100)}%</span></div></div>
       <div class="row" style="align-items:flex-start;margin-top:8px"><label>Snap to</label><div class="ctl"><div class="pos9">${['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'].map(p => `<button data-pos="${p}" aria-label="${p}"></button>`).join('')}</div></div></div>
       <div class="row" style="align-items:flex-start;margin-top:6px"><label>Nudge</label><div class="ctl"><div class="nudge"><span></span><button data-n="0,-10" aria-label="Up">↑</button><span></span><button data-n="-10,0" aria-label="Left">←</button><span></span><button data-n="10,0" aria-label="Right">→</button><span></span><button data-n="0,10" aria-label="Down">↓</button></div></div></div>
       <div class="row"><label>Display</label><div class="ctl"><select id="disp"></select></div></div>
@@ -267,7 +277,7 @@
     grid.appendChild(gs);
     el.appendChild(grid);
     const sr = $('#scaleR'); pct(sr); let st = null;
-    sr.oninput = () => { pct(sr); $('#scaleV').textContent = Math.round(sr.value * 100) + '%'; clearTimeout(st); st = setTimeout(() => B.layout('scale', +sr.value), 60); };
+    sr.oninput = () => { pct(sr); $('#scaleV').textContent = Math.round(sr.value * 100) + '%'; showSize(+sr.value, true); };
     el.querySelectorAll('[data-pos]').forEach(b => b.onclick = () => B.layout('preset', b.dataset.pos));
     el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const [dx, dy] = b.dataset.n.split(',').map(Number); B.layout('nudge', { dx, dy }); });
     $('#lyReset').onclick = () => B.layout('reset');

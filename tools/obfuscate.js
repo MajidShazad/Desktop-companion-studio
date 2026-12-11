@@ -46,7 +46,7 @@ console.log('Protecting app code…');
 doFile('schema.js', LIGHT, 'browser');  // settings defaults, presets and achievement rules
 doFile('bridge.js', LIGHT, 'browser');  // page <-> app bridge
 doFile('rig.js', LIGHT, 'browser');     // cat rig and animation clips (runs every frame)
-doFile('toon.js', LIGHT, 'browser');    // GPU toon lighting (shader strings)
+doFile('skin.js', LIGHT, 'browser');    // flat colours, patterns + textures
 doFile('extras.js', LIGHT, 'browser');  // tail + silhouette
 doFile('looks.js', LIGHT, 'browser');   // colours, eyes, head + body types
 doFile('app.js', LIGHT, 'browser');     // overlay glue: input, drag, stats

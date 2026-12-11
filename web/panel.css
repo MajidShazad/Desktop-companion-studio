@@ -171,3 +171,7 @@ table.keys{width:100%;border-collapse:collapse}table.keys td{padding:8px 0;borde
 .pos9{grid-template-columns:repeat(3,42px)}.pos9 button{height:34px}
 .nudge{grid-template-columns:repeat(3,36px)}.nudge button{height:30px;color:var(--tx)}
 .row.ck>label{flex:1}.row.ck .ctl{flex:none}
+.pv-size{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.pv-size label{font-weight:700;font-size:13px;min-width:34px}.pv-size input{flex:1}.pv-size .btn{width:28px;height:28px;padding:0;justify-content:center;font-size:16px}
+.pv-size .val{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mu);font-size:12.5px}
+.pv-stage iframe{transform-origin:50% 88%;transition:transform .18s ease}

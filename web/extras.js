@@ -25,7 +25,7 @@
   let T = load('streamies.tail.v1', TD);
   const N = 18, ROOT = [1270, 1400], R0 = 34;
   const tailG = el('g', { id: 'tail', 'pointer-events': 'none' }); $('bodyG').before(tailG);
-  const tFill = el('path', {}, tailG), tTip = el('path', {}, tailG), tStr = el('path', {}, tailG), tSh = NC.contour ? NC.contour.mkShade(tailG) : null, tLine = el('path', { fill: 'none', stroke: INK, 'stroke-width': 11, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, tailG);
+  const tFill = el('path', {}, tailG), tTip = el('path', {}, tailG), tStr = el('path', {}, tailG), tSh = null, tLine = el('path', { fill: 'none', stroke: INK, 'stroke-width': 11, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, tailG);
   const J = Array.from({ length: N }, () => ({ off: 0, vel: 0 }));
   let phase = 0, lastLean = 0, mood = { amp: 1, speed: 1, puff: 0, lift: 0, droop: 0, thrash: 0 };
   // Catmull-Rom through points (closed) → smooth cubic path
@@ -74,7 +74,7 @@
     const R = s => thick * (1 - taper * s) * (1 + fluff * .16 * Math.sin(s * 47 + 1.3)) * (s > .93 ? Math.sqrt(Math.max(.05, (1 - s) / .07)) * .5 + .5 : 1);
     const C = NC.contour, { pts: out } = C.tubeOutline(pts, R);
     tailOutline = smoothPath(out);
-    tFill.setAttribute('d', tailOutline); tFill.setAttribute('fill', T.base);
+    tFill.setAttribute('d', tailOutline); tFill.setAttribute('fill', NC.skin ? NC.skin.paint(T.base, 'fur') : T.base);
     tLine.setAttribute('d', tailOutline);
     // tip colour and stripes: sub-ranges of the same tube
     const sub = (s0, s1) => { const i0 = Math.floor(s0 * (N - 1)), i1 = Math.ceil(s1 * (N - 1)), part = pts.slice(i0, i1 + 1); if (part.length < 2) return ''; const Rs = s => R(s0 + (s1 - s0) * s) * 1.02; return smoothPath(C.tubeOutline(part, Rs, s0 > 0).pts); };

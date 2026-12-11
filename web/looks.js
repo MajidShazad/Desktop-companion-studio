@@ -33,7 +33,7 @@
     eyeStyle: 'design', eyeSize: 1, eyeSpace: 0, eyeY: 0, eyeTilt: 0, irisSize: 1, irisDark: .55, irisGrad: .6, irisTex: 0, outline: 1,
     pupil: 'round', pupilSize: .72, pupilW: 1, pupilColor: '#180E0D', sclera: false, scleraColor: '#ffffff', hl: 2, hlSize: 1, hlX: -.35, hlY: .4, hlFixed: true,
     lash: 'none', lashLen: 1, lashW: 1, lashColor: '#180E0D',
-    headType: 'round', headScale: 1, bodyType: 'normal', bodyW: 1, bodyH: 1, armStraight: .25, breathMode: 'auto', breathDepth: 1 };
+    headType: 'round', headScale: .9, bodyType: 'normal', bodyW: 1, bodyH: 1, armStraight: .25, breathMode: 'auto', breathDepth: 1 };
   let L = load('streamies.looks.v1', LD);
   const SKIP = '#fxTop,#dbg,#charSil,#keyboard,#pad,#mouseG,.toonImg,.toonV,#aoPaws,#tail,.looksEye,#headProps,#mouthAlt';
   let SCAN = null;
@@ -54,7 +54,7 @@
       if (e.closest(SKIP)) continue;
       const cs = getComputedStyle(e); rec(e, 'fill', cs.fill); rec(e, 'stroke', cs.stroke);
     }
-    function rec(e, prop, v, isStop) { if (!v || !/^rgb/.test(v)) return; const rgb = rgbOf(v), c = classify(rgb, isStop, prop); if (c) SCAN.push({ e, prop, ...c, inline: e.style.getPropertyValue(prop) }); }
+    function rec(e, prop, v, isStop) { if (!v || !/^rgb/.test(v)) return; const rgb = rgbOf(v), c = classify(rgb, isStop, prop); if (c) SCAN.push({ e, prop, isStop: !!isStop, ...c, inline: e.style.getPropertyValue(prop), hex: hex(...hsl(rgb)) }); }
   }
   function applyColours() {
     if (!SCAN) scan();
@@ -62,14 +62,16 @@
     const H = k => hsl(hexRgb(L[k]));
     const T = { fur: H('fur'), cream: H('cream'), pink: H('pink'), pad: H('pad'), eye: H('eye') };
     for (const it of SCAN) {
-      if (orig) { if (it.inline) it.e.style.setProperty(it.prop, it.inline); else it.e.style.removeProperty(it.prop); continue; }
       let c;
-      if (it.k === 'fur') { const [h, s, lt] = T.fur; const nl = lt < .25 ? clamp(it.l * (lt / .165)) : clamp(lt * (.62 + .5 * (it.l / .27))); c = hex(h, s, nl); }
+      if (orig) c = it.hex;
+      else if (it.k === 'fur') { const [h, s, lt] = T.fur; const nl = lt < .25 ? clamp(it.l * (lt / .165)) : clamp(lt * (.62 + .5 * (it.l / .27))); c = hex(h, s, nl); }
       else if (it.k === 'cream') { const [h, s, l] = T.cream; c = hex(h, s, clamp(l + (it.l - .93))); }
       else if (it.k === 'eye') { const [h, s, l] = T.eye; c = hex(h, s, clamp(l + (it.l - .5))); }
       else if (it.k === 'pink') { const [h, s, l] = T.pink; c = hex(h, s, clamp(l + (it.l - .7))); }
       else { const [h, s, l] = T.pad; c = hex(h, s, clamp(l + (it.l - .82))); }
-      it.e.style.setProperty(it.prop, c);
+      const pc = !it.isStop && NC.skin && (it.k === 'fur' || it.k === 'cream') ? NC.skin.paint(c, it.k) : c;
+      if (orig && pc === c) { if (it.inline) it.e.style.setProperty(it.prop, it.inline); else it.e.style.removeProperty(it.prop); continue; }
+      it.e.style.setProperty(it.prop, pc);
     }
     if (NC.tail) { const v = VARIANTS[L.variant] || {}; NC.tail.set({ base: L.fur, tip: L.cream, ...(v.tail || { stripes: 0 }) }); }
     buildEyes();
@@ -209,5 +211,5 @@
     { p: 'Breathing' }, { k: 'breathMode', l: 'Breath', o: [['auto', 'Heavy after fast typing'], ['normal', 'Always calm'], ['heavy', 'Always heavy']] }, { k: 'breathDepth', l: 'Depth', t: 'range', min: 0, max: 2.5, step: .05 },
   ], () => applyShape()));
   applyShape(); applyColours();
-  NC.looks = { get settings() { return L; }, set(o) { Object.assign(L, o); if (o.variant && VARIANTS[o.variant]) { const v = VARIANTS[o.variant]; Object.assign(L, { fur: v.fur, cream: v.cream, pink: v.pink, pad: v.pad, eye: v.eye }); } if (o.eyeStyle && STYLES[o.eyeStyle]) { const { label, ...v } = STYLES[o.eyeStyle]; Object.assign(L, { lash: 'none', pupilColor: '#180E0D', ...v }, o); } applyShape(); applyColours(); syncAll(); }, VARIANTS, STYLES, HEADS, BODIES };
+  NC.looks = { refresh: () => applyColours(), get settings() { return L; }, set(o) { Object.assign(L, o); if (o.variant && VARIANTS[o.variant]) { const v = VARIANTS[o.variant]; Object.assign(L, { fur: v.fur, cream: v.cream, pink: v.pink, pad: v.pad, eye: v.eye }); } if (o.eyeStyle && STYLES[o.eyeStyle]) { const { label, ...v } = STYLES[o.eyeStyle]; Object.assign(L, { lash: 'none', pupilColor: '#180E0D', ...v }, o); } applyShape(); applyColours(); syncAll(); }, VARIANTS, STYLES, HEADS, BODIES };
 })();

@@ -11,7 +11,7 @@
   const setGreen = v => { green = !!v; document.documentElement.classList.toggle('green', green); };
   function apply(raw) {
     const st = Sc.upgrade(raw).state; S = st; const c = st.cats[0], b = c.behave;
-    NC.looks.set(c.look); NC.tail.set(c.tail); NC.sil.set(c.sil); NC.toon.set(c.toon);
+    NC.skin.set(c.skin, true); NC.looks.set(c.look); NC.tail.set(c.tail); NC.sil.set(c.sil);
     if (ST.mode !== b.hands) NC.setMode(b.hands);
     ST.idleVar = b.idleVar; ST.disabled = new Set(b.idleOff || []); ST.autoSleep = b.autoSleep; ST.sleepT = Math.max(.25, b.sleepMin) * 60000;
     ST.speed = b.speed; ST.keyFx = b.keyFx; ST.mouseFx = b.mouseFx; ST.follow = b.follow;

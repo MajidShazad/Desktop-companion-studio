@@ -3,6 +3,19 @@
 Every release of Streamies Studio (called My Desktop Companion before v4.5.0). The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v5.1.0: Flat look, patterns and a bouncier keyboard
+### New
+- Patterns printed on the fur: tabby, stripes, spots, leopard, patches, polka dots, hearts, stars, sparkles, checker and zigzag, with colour, strength, size and angle
+- Textures: fur strands, soft grain, halftone, hatching, woven, paper and brush strokes
+- A size slider right under the live preview (also on the Layout page)
+- New key pop-ups: a little keycap springs out of the key, clicks in, sparkles and floats away. Keys on the keyboard now sink and spring back smoothly
+- Win keys on the keyboard
+
+### Changed
+- The 3D shading is gone: no more lighting, gloss, rim light or contact shadows. The cat is drawn in flat colours
+- The face is 10% smaller
+- Smaller space bar and a smaller desk pad
+
 ## v5.0.0: A brand-new cat
 **Everything is new: the character, the animations, the customization and the studio. Progress starts again from zero.**
 

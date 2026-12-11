@@ -5,15 +5,10 @@
     eyeStyle: 'design', eyeSize: 1, eyeSpace: 0, eyeY: 0, eyeTilt: 0, irisSize: 1, irisDark: .55, irisGrad: .6, irisTex: 0, outline: 1,
     pupil: 'round', pupilSize: .72, pupilW: 1, pupilColor: '#180E0D', sclera: false, scleraColor: '#ffffff', hl: 2, hlSize: 1, hlX: -.35, hlY: .4, hlFixed: true,
     lash: 'none', lashLen: 1, lashW: 1, lashColor: '#180E0D',
-    headType: 'round', headScale: 1, bodyType: 'normal', bodyW: 1, bodyH: 1, armStraight: .25, breathMode: 'auto', breathDepth: 1 };
+    headType: 'round', headScale: .9, bodyType: 'normal', bodyW: 1, bodyH: 1, armStraight: .25, breathMode: 'auto', breathDepth: 1 };
   const tail = { on: true, style: 'classic', length: 1, thick: 1, taper: .5, curl: 1, sway: .6, speed: 1, fluff: 0, base: '#2B282C', tip: '#FCECDC', tipLen: .16, stripes: 0, stripeCol: '#5a5560', side: 'right', x: 0, y: 0, react: true };
   const sil = { on: true, color: '#ffffff', thick: 16, x: 0, y: 0, rot: 0, scale: 1, opacity: 1, desk: false };
-  const TOON = {
-    performance: { style: 'enhanced', bands: 2, main: .9, rim: .75, rimColor: '#6fdcff', rimDir: 305, rimWidth: 9, shadow: .5, threshold: .42, ambient: .5, gloss: .5, spec: 0, fur: 0, detail: 0, outline: .25, ao: .6, lightAz: 225, lightEl: 48, vector: true, fps: 30 },
-    balanced: { style: 'advanced', bands: 3, main: 1, rim: .85, rimColor: '#6fdcff', rimDir: 305, rimWidth: 10, shadow: .55, threshold: .45, ambient: .5, gloss: .55, spec: .7, fur: .25, detail: .3, outline: .3, ao: .75, lightAz: 225, lightEl: 48, vector: true, fps: 60 },
-    ultra: { style: 'advanced', bands: 4, main: 1.1, rim: 1, rimColor: '#5fd6ff', rimDir: 305, rimWidth: 12, shadow: .62, threshold: .47, ambient: .46, gloss: .7, spec: 1, fur: .4, detail: .45, outline: .4, ao: .9, lightAz: 220, lightEl: 46, vector: true, fps: 60 },
-  };
-  const toon = { preset: 'balanced', texType: 0, texScale: 1, texAngle: 0, texContrast: 1, texSkin: .1, texEye: 0, ...TOON.balanced };
+  const skin = { pattern: 'none', patAuto: true, patColor: '#1c1a1e', patScale: 1, patAngle: 0, patOpacity: .55, texture: 'none', texAmt: .35, texScale: 1, texCream: false };
   const behave = { hands: 'mouse', follow: true, idleVar: true, idleOff: [], autoSleep: true, sleepMin: 2, speed: 1, keyFx: true, mouseFx: true };
 
   const VARIANTS = {
@@ -40,7 +35,6 @@
   const BODIES = [['normal', 'Normal'], ['slim', 'Slim'], ['chubby', 'Chubby'], ['tall', 'Tall'], ['short', 'Short + round'], ['kitten', 'Kitten']];
   const TAILS = [['classic', 'Classic curve'], ['question', 'Question mark'], ['hook', 'Hook tip'], ['fluffy', 'Fluffy'], ['thin', 'Long + thin'], ['short', 'Short bob'], ['wave', 'S-wave']];
   const TAIL_SHAPE = { classic: [.5, 0], question: [.45, 0], hook: [.45, 0], fluffy: [.35, .9], thin: [.6, 0], short: [.25, .35], wave: [.5, 0] };
-  const TEXTURES = [[0, 'Auto per material'], [1, 'Fur strands'], [2, 'Soft grain'], [3, 'Woven'], [4, 'Halftone dots'], [5, 'Brushed'], [6, 'Hatching lines'], [7, 'Painterly']];
 
   // every animation: name, label, group, idle-pool key (null = not part of the idle rotation)
   const CLIPS = [
@@ -86,7 +80,7 @@
   const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
   function merge(base, over) { if (!isObj(over)) return over === undefined ? base : over; const o = isObj(base) ? { ...base } : {}; for (const k in over) o[k] = isObj(over[k]) && isObj(o[k]) ? merge(o[k], over[k]) : over[k]; return o; }
   function defaultState() {
-    return { v: 5, cats: [{ id: 'cat', name: 'Streamie', look: clone(look), tail: clone(tail), sil: clone(sil), toon: clone(toon), behave: clone(behave) }],
+    return { v: 5, cats: [{ id: 'cat', name: 'Streamie', look: clone(look), tail: clone(tail), sil: clone(sil), skin: clone(skin), behave: clone(behave) }],
       layout: { opacity: 1, onTop: true, clickThrough: false, lock: false }, app: { loginItem: false, autoUpdate: true }, ui: { bg: 'night', greenscreen: false }, progress: { v: PROGRESS_V, base: 0, done: {} } };
   }
   // anything from before 5.0 (old cats, skins, emotes, achievements) is replaced; layout and app settings are kept
@@ -97,9 +91,12 @@
       out.progress = { v: PROGRESS_V, base: (raw && raw.rewards && +raw.rewards.xp) || 0, done: {}, reset: Date.now() };
       return { state: out, fresh: true };
     }
-    const S = merge(D, raw); S.cats[0] = merge(D.cats[0], raw.cats[0]);
+    const pre51 = !raw.cats[0].skin;
+    const S = merge(D, raw); S.cats = [merge(D.cats[0], raw.cats[0])];
+    if (pre51) { const lk = S.cats[0].look; lk.headScale = Math.round((+lk.headScale || 1) * 90) / 100; }   // 5.1: flat look, face 10% smaller
+    delete S.cats[0].toon;
     if (!S.progress || S.progress.v !== PROGRESS_V) S.progress = { v: PROGRESS_V, base: (raw.rewards && +raw.rewards.xp) || 0, done: {}, reset: Date.now() };
     return { state: S, fresh: false };
   }
-  root.Schema = { look, tail, sil, toon, behave, TOON, VARIANTS, EYES, PUPILS, LASHES, HEADS, BODIES, TAILS, TAIL_SHAPE, TEXTURES, CLIPS, PROGRESS_V, xpFor, levelOf, CHALLENGES, STATS_KEY, readStats, writeStats, merge, clone, defaultState, upgrade };
+  root.Schema = { look, tail, sil, skin, behave, VARIANTS, EYES, PUPILS, LASHES, HEADS, BODIES, TAILS, TAIL_SHAPE, CLIPS, PROGRESS_V, xpFor, levelOf, CHALLENGES, STATS_KEY, readStats, writeStats, merge, clone, defaultState, upgrade };
 })(window);

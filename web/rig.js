@@ -149,7 +149,7 @@
     el('stop', { offset: 0, 'stop-color': '#1d1a1e' }, grad); el('stop', { offset: .55, 'stop-color': '#2B282C' }, grad); el('stop', { offset: 1, 'stop-color': '#403d42' }, grad);
     const g = el('g', { id: 'arm' + side, class: 'limb' }); $('armL_grp').before(g);
     const ig = el('linearGradient', { id: 'ai' + side, gradientUnits: 'userSpaceOnUse' }, defs);
-    el('stop', { offset: 0, 'stop-color': INK, 'stop-opacity': 0 }, ig); el('stop', { offset: .55, 'stop-color': INK, 'stop-opacity': 0 }, ig); el('stop', { offset: 1, 'stop-color': INK, 'stop-opacity': 1 }, ig);
+    el('stop', { offset: 0, 'stop-color': INK, 'stop-opacity': 0 }, ig); el('stop', { offset: .2, 'stop-color': INK, 'stop-opacity': 0 }, ig); el('stop', { offset: .42, 'stop-color': INK, 'stop-opacity': 1 }, ig);
     const ink = el('path', { fill: 'none', stroke: `url(#ai${side})`, 'stroke-width': 92, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
     const fur = el('path', { class: 'armFur', fill: 'none', stroke: `url(#ag${side})`, 'stroke-width': 70, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
     const crease = el('path', { fill: 'none', stroke: INK, 'stroke-width': 7, 'stroke-linecap': 'round', opacity: .55 }, g);
@@ -215,43 +215,66 @@
   });
   const ALIAS = { Digit1: 'KeyQ', Digit2: 'KeyW', Digit3: 'KeyE', Digit4: 'KeyR', Digit5: 'KeyT', Digit6: 'KeyY', Digit7: 'KeyU', Digit8: 'KeyI', Digit9: 'KeyO', Digit0: 'KeyP',
     Minus: 'Backspace', Equal: 'Backspace', Backquote: 'Escape', Tab: 'Escape', BracketLeft: 'KeyP', BracketRight: 'Backspace', Backslash: 'Enter', Semicolon: 'KeyL', Quote: 'Enter',
-    Comma: 'KeyM', Period: 'ShiftRight', Slash: 'ShiftRight', MetaLeft: 'AltLeft', MetaRight: 'AltRight', ContextMenu: 'AltRight', IntlBackslash: 'ShiftLeft',
+    Comma: 'KeyM', Period: 'ShiftRight', Slash: 'ShiftRight', ContextMenu: 'AltRight', IntlBackslash: 'ShiftLeft',
     ArrowLeft: 'ControlRight', ArrowRight: 'ControlRight', ArrowUp: 'ShiftRight', ArrowDown: 'ControlRight', Insert: 'Backspace', Delete: 'Backspace', Home: 'Backspace', End: 'Enter',
     PageUp: 'Backspace', PageDown: 'Enter', NumpadEnter: 'Enter' };
   const keyFor = code => KEYS[code] ? code : ALIAS[code] || (/^F(\d+)$/.test(code) ? ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'Backspace', 'Backspace'][+code.slice(1) - 1] || 'Backspace' : /^Numpad/.test(code) ? 'Enter' : 'Space');
-  const RIGHT_SIDE = new Set(['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'Escape', 'CapsLock', 'ShiftLeft', 'ControlLeft', 'AltLeft', 'Space']);
-  function keyDown(code, on) { const k = KEYS[code]; if (!k) return; k.down += on ? 1 : -1; k.down = Math.max(0, k.down); k.cap.forEach(c => c.setAttribute('transform', k.down ? 'translate(0 7)' : '')); }
+  const RIGHT_SIDE = new Set(['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'Escape', 'CapsLock', 'ShiftLeft', 'ControlLeft', 'AltLeft', 'MetaLeft', 'Space']);
+  function keyDown(code, on) { const k = KEYS[code]; if (!k) return; k.down += on ? 1 : -1; k.down = Math.max(0, k.down); k.moving = true; }
+  function keyTick(dt) {   // keycaps sink with a quick ease and pop back with a tiny overshoot
+    for (const k of Object.values(KEYS)) {
+      if (!k.moving) continue; const goal = k.down ? 7 : 0; k.y = k.y || 0; k.v = k.v || 0;
+      if (k.down) { k.y += (goal - k.y) * Math.min(1, dt / 28); k.v = 0; } else { k.v += ((goal - k.y) * .9 - k.v * .32) * Math.min(2, dt / 16); k.y += k.v * Math.min(2, dt / 16); }
+      if (Math.abs(k.y - goal) < .05 && Math.abs(k.v) < .05) { k.y = goal; k.v = 0; k.moving = false; }
+      const t = k.y ? `translate(0 ${k.y.toFixed(2)})` : ''; k.cap.forEach(c => c.setAttribute('transform', t));
+    }
+  }
 
   // ---------------------------------------------------------------- layers above everything: key / mouse feedback, debug
   const fx = el('g', { id: 'fxTop' }, svg), dbg = el('g', { id: 'dbg' }, svg);
   const glow = el('filter', { id: 'keyGlow', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
   el('feDropShadow', { dx: 0, dy: 0, stdDeviation: 9, 'flood-color': '#62FF38', 'flood-opacity': .9 }, glow);
-  const keyLabel = c => ({ Space: '␣', Backspace: '⌫', Enter: '⏎', Escape: 'Esc', CapsLock: 'Caps', ShiftLeft: '⇧', ShiftRight: '⇧', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', AltLeft: 'Alt', AltRight: 'Alt' }[c] || c.replace(/^Key/, ''));
+  const keyLabel = c => ({ Space: 'Space', Backspace: '⌫', Enter: 'Enter', Escape: 'Esc', CapsLock: 'Caps', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', AltLeft: 'Alt', AltRight: 'Alt', MetaLeft: 'Win', MetaRight: 'Win' }[c] || c.replace(/^Key/, ''));
+  // key pop-up: a little cartoon keycap that springs out of the key, clicks in, sparkles, then floats away
+  const GREEN = '#62FF38', GREEN_D = '#2E9E14', GREEN_L = '#C9FFB6';
+  const eBack = t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
   function mkKeyFx(code) {
-    const K = KEYS[code], b = K.b, cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    const K = KEYS[code], b = K.b, cx = b.x + b.width / 2, cy = b.y + b.height / 2, lab = keyLabel(code);
+    const w = Math.max(64, Math.min(170, 30 + lab.length * 17, b.width + 30)), h = 62;
     const g = el('g', { class: 'keyfx' }, fx), inner = el('g', {}, g);
-    const c = K.el.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.removeAttribute('class'); c.setAttribute('filter', 'url(#keyGlow)'); inner.appendChild(c);
-    el('text', { x: cx, y: cy + 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, 'font-family': 'Arial Black,Arial', fill: INK }, inner).textContent = keyLabel(code);
-    el('path', { d: `M${cx} ${cy + b.height * .75 + 6}l-10 -10h20z`, fill: '#62FF38', stroke: INK, 'stroke-width': 3 }, inner);
-    const r = Math.max(b.width, b.height) * .62 + 10, L = 2 * Math.PI * r;
-    const ringBg = el('circle', { cx, cy, r, fill: 'none', stroke: '#fff', 'stroke-width': 7, opacity: 0 }, inner);
-    const ring = el('circle', { cx, cy, r, fill: 'none', stroke: '#62FF38', 'stroke-width': 7, 'stroke-dasharray': `0 ${L}`, transform: `rotate(-90 ${cx} ${cy})`, 'stroke-linecap': 'round' }, inner);
-    const burst = el('g', { opacity: 0 }, inner);
-    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; el('path', { d: `M${cx + Math.cos(a) * 46} ${cy + Math.sin(a) * 34}l${Math.cos(a) * 16} ${Math.sin(a) * 12}`, stroke: '#62FF38', 'stroke-width': 5, 'stroke-linecap': 'round' }, burst); }
-    return { code, g, inner, ring, ringBg, burst, L, cx, cy, phase: 'hover', t: 0, held: 0 };
+    el('path', { d: `M-12 ${h / 2 + 2}l12 14 12 -14z`, fill: INK }, inner);
+    el('rect', { x: -w / 2, y: -h / 2 + 6, width: w, height: h, rx: 18, fill: INK, opacity: .28 }, inner);                  // flat drop shadow
+    el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 18, fill: GREEN_D, stroke: INK, 'stroke-width': 6 }, inner); // key side
+    const face = el('g', {}, inner);
+    el('rect', { x: -w / 2 + 7, y: -h / 2 + 5, width: w - 14, height: h - 19, rx: 13, fill: GREEN }, face);
+    el('rect', { x: -w / 2 + 15, y: -h / 2 + 10, width: Math.max(8, w * .28), height: 6, rx: 3, fill: GREEN_L, opacity: .9 }, face);
+    const tx = el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': lab.length > 3 ? 21 : 27, 'font-weight': 900, 'font-family': 'Fredoka,Arial Black,Arial', fill: INK }, face); tx.textContent = lab;
+    const P = 2 * (w + h) - 8 * 18 + 2 * Math.PI * 18;
+    const ring = el('rect', { x: -w / 2 - 9, y: -h / 2 - 9, width: w + 18, height: h + 18, rx: 26, fill: 'none', stroke: GREEN, 'stroke-width': 6, 'stroke-linecap': 'round', pathLength: 100, 'stroke-dasharray': '0 100', opacity: 0 }, inner);
+    const sparks = [];
+    for (let i = 0; i < 7; i++) { const a = -Math.PI * (.08 + .84 * i / 6), s = i % 2 ? 7 : 11; sparks.push({ a, e: el('path', { d: `M0 ${-s}Q1.5 -1.5 ${s} 0Q1.5 1.5 0 ${s}Q-1.5 1.5 ${-s} 0Q-1.5 -1.5 0 ${-s}Z`, fill: i % 3 ? GREEN : '#fff', stroke: INK, 'stroke-width': 2.5, opacity: 0 }, g) }); }
+    return { code, g, inner, face, ring, sparks, cx, cy, w, h, phase: 'hover', t: 0, held: 0, st: -1 };
   }
   const FX = new Map();
-  function fxKey(code, phase) { if (ST.keyFx === false) return; let f = FX.get(code); if (!f) { f = mkKeyFx(code); FX.set(code, f); } if (phase === 'press' && f.phase !== 'hold') { f.phase = 'press'; f.t = 0; f.held = 0; } else if (phase !== 'press') { if (phase === 'hover' && f.phase !== 'hover') return; f.phase = phase; f.t = 0; } }
+  function fxKey(code, phase) { if (ST.keyFx === false) return; let f = FX.get(code); if (!f) { f = mkKeyFx(code); FX.set(code, f); } if (phase === 'press' && f.phase !== 'hold') { f.phase = 'press'; f.t = 0; f.held = 0; f.st = 0; f.from = f.sc || .7; } else if (phase !== 'press') { if (phase === 'hover' && f.phase !== 'hover') return; f.phase = phase; f.t = 0; } }
   function fxTick(dt) {
+    keyTick(dt);
     for (const [code, f] of FX) {
-      f.t += dt; let up = 175, sc = 1.75, a = 1, ring = 0, burst = 0;
+      f.t += dt; let up = 150, sc = 1, a = 1, ring = 0, rot = 0, push = 0;
       if ((f.phase === 'hover' && f.t > 700) || (f.phase === 'hold' && !KEYS[code].down && f.held > 60)) { f.phase = 'release'; f.t = 0; }   // never leave a pop-up behind
-      if (f.phase === 'hover') { const q = eOut(Math.min(1, f.t / 90)); up = lerp(60, 165, q); a = .55 * q; sc = lerp(1.2, 1.6, q); }
-      else if (f.phase === 'press') { const q = Math.min(1, f.t / 120); up = lerp(165, 178, eOut(q)); sc = lerp(2, 1.75, q); burst = 1 - q; if (f.t > 120) { f.phase = 'hold'; f.t = 0; } }
-      else if (f.phase === 'hold') { f.held += dt; ring = Math.min(1, f.held / 700); sc = 1.75 + (ring >= 1 ? Math.sin(f.held / 120) * .04 : 0); up = 178; }
-      else if (f.phase === 'release') { const q = Math.min(1, f.t / 320); up = 178 + 60 * eOut(q); a = 1 - q; sc = 1.75 - .3 * q; if (q >= 1) { f.g.remove(); FX.delete(code); continue; } }
-      f.g.setAttribute('transform', `translate(0 ${-up}) translate(${f.cx} ${f.cy}) scale(${sc.toFixed(3)}) translate(${-f.cx} ${-f.cy})`); f.g.setAttribute('opacity', a.toFixed(3));
-      f.ring.setAttribute('stroke-dasharray', `${(f.L * ring).toFixed(1)} ${f.L}`); f.ringBg.setAttribute('opacity', ring > 0 ? .6 : 0); f.burst.setAttribute('opacity', burst.toFixed(2));
+      if (f.phase === 'hover') { const q = eOut(Math.min(1, f.t / 140)); up = lerp(70, 112, q); a = .5 * q; sc = lerp(.45, .72, q); }
+      else if (f.phase === 'press') { const q = Math.min(1, f.t / 300); sc = lerp(f.from, 1, eBack(q)); up = lerp(112, 150, eOut(q)); rot = Math.sin(f.t / 34) * 7 * (1 - q); push = f.t < 110 ? Math.sin(f.t / 110 * Math.PI) * 6 : 0; if (f.t > 300) { f.phase = 'hold'; f.t = 0; } }
+      else if (f.phase === 'hold') { f.held += dt; ring = Math.min(1, Math.max(0, (f.held - 150) / 650)); up = 150 + Math.sin(f.held / 260) * 3; sc = 1 + (ring >= 1 ? Math.sin(f.held / 110) * .035 : 0); }
+      else if (f.phase === 'release') { const q = Math.min(1, f.t / 300); up = 150 + 55 * eOut(q); a = 1 - q * q; sc = 1 - .25 * q; rot = q * 6; if (q >= 1) { f.g.remove(); FX.delete(code); continue; } }
+      f.sc = sc;
+      f.inner.setAttribute('transform', `translate(${f.cx} ${(f.cy - up * 1.35).toFixed(1)}) rotate(${rot.toFixed(2)}) scale(${(sc * 2.05).toFixed(3)})`); f.g.setAttribute('opacity', a.toFixed(3));
+      f.face.setAttribute('transform', push ? `translate(0 ${push.toFixed(2)})` : '');
+      f.ring.setAttribute('stroke-dasharray', `${(ring * 100).toFixed(1)} 100`); f.ring.setAttribute('opacity', ring > 0 ? 1 : 0);
+      if (f.st >= 0) {   // sparkles burst from the top of the bubble
+        f.st += dt; const q = Math.min(1, f.st / 460), r0 = f.w / 2 * .6;
+        for (const sp of f.sparks) { const d = r0 * 2 + 120 * eOut(q); sp.e.setAttribute('transform', `translate(${(f.cx + Math.cos(sp.a) * d * 1.2).toFixed(1)} ${(f.cy - up * 1.35 + Math.sin(sp.a) * d * .8).toFixed(1)}) rotate(${(q * 120).toFixed(1)}) scale(${(2 * (1 - q * .6)).toFixed(2)})`); sp.e.setAttribute('opacity', (q < .15 ? q / .15 : 1 - (q - .15) / .85).toFixed(2)); }
+        if (q >= 1) { f.st = -1; f.sparks.forEach(sp => sp.e.setAttribute('opacity', 0)); }
+      }
     }
     // mouse click ring + scroll chevrons
     const mb = MB, off = ST.mouseOff, cx = mb.x + mb.width / 2 + off[0], top = mb.y + off[1];
@@ -707,13 +730,13 @@
     if (s.mouseOff) ST.mouseOff = s.mouseOff; ST.click = s.mouseDown ? 1 : 0;
     const b = DEF(); for (const sd of ['L', 'R']) b.paws[sd].P = restFor(sd);
     if (s.bodyY != null) s.body = { ...(s.body || {}), y: s.bodyY }; if (typeof s.body === 'number') s.body = { x: s.body };
-    Object.values(KEYS).forEach(k => { k.down = 0; k.cap.forEach(c => c.setAttribute('transform', '')); }); (s.press || []).forEach(c => keyDown(c, true));
+    Object.values(KEYS).forEach(k => { k.down = 0; k.y = 0; k.v = 0; k.moving = false; k.cap.forEach(c => c.setAttribute('transform', '')); }); (s.press || []).forEach(c => keyDown(c, true));
     render(resolvePaws(merge(b, s)));
   }
 
   // ---------------------------------------------------------------- demos
   const ROWS_ORDER = ['Escape', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'Backspace', 'CapsLock', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Enter',
-    'ShiftLeft', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'ShiftRight', 'ControlLeft', 'AltLeft', 'Space', 'AltRight', 'ControlRight'];
+    'ShiftLeft', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'ShiftRight', 'ControlLeft', 'AltLeft', 'MetaLeft', 'Space', 'AltRight', 'ControlRight'];
   const SENT = 'the quick brown fox jumps over the lazy cat ', WASD = 'wwwaasdddsswadwasd';
   const toCode = ch => ch === ' ' ? 'Space' : 'Key' + ch.toUpperCase();
   let demoTimer = null;
