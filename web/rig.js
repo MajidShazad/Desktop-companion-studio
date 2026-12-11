@@ -55,8 +55,8 @@
   }
   function setEar(E, base, tip) {                                 // degrees, + = outward / back
     const key = base.toFixed(1) + ',' + tip.toFixed(1); if (E.last === key) return; E.last = key;
-    const ab = rad(base * E.s), at = rad(tip * E.s), ax = E.apex[0] - E.root[0], ay = E.apex[1] - E.root[1], L2 = ax * ax + ay * ay;
-    writeSkin(E.paths, (x, y) => { const u = ((x - E.root[0]) * ax + (y - E.root[1]) * ay) / L2; let p = rotP(x, y, E.mid, at * smooth(.35, .75, u)); return rotP(p[0], p[1], E.root, ab * smooth(-.1, .25, u)); });
+    base = clamp(base, -18, 34); const ab = rad(base * E.s), at = rad(tip * E.s), ax = E.apex[0] - E.root[0], ay = E.apex[1] - E.root[1], L2 = ax * ax + ay * ay;
+    writeSkin(E.paths, (x, y) => { const u = ((x - E.root[0]) * ax + (y - E.root[1]) * ay) / L2; let p = rotP(x, y, E.mid, at * smooth(.35, .75, u)); return rotP(p[0], p[1], E.root, ab * smooth(.06, .38, u)); });
   }
 
   // ---------------------------------------------------------------- front face (the design itself)
@@ -150,8 +150,8 @@
     const g = el('g', { id: 'arm' + side, class: 'limb' }); $('armL_grp').before(g);
     const ig = el('linearGradient', { id: 'ai' + side, gradientUnits: 'userSpaceOnUse' }, defs);
     el('stop', { offset: 0, 'stop-color': INK, 'stop-opacity': 0 }, ig); el('stop', { offset: .2, 'stop-color': INK, 'stop-opacity': 0 }, ig); el('stop', { offset: .42, 'stop-color': INK, 'stop-opacity': 1 }, ig);
-    const ink = el('path', { fill: 'none', stroke: `url(#ai${side})`, 'stroke-width': 92, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
-    const fur = el('path', { class: 'armFur', fill: 'none', stroke: `url(#ag${side})`, 'stroke-width': 70, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    const ink = el('path', { fill: 'none', stroke: `url(#ai${side})`, 'stroke-width': 101, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    const fur = el('path', { class: 'armFur', fill: 'none', stroke: `url(#ag${side})`, 'stroke-width': 77, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
     const crease = el('path', { fill: 'none', stroke: INK, 'stroke-width': 7, 'stroke-linecap': 'round', opacity: .55 }, g);
     const pawW = el('g', { id: 'pawWrap' + side, class: 'pawWrap' }, g), pawG = el('g', { id: 'paw' + side + 'G' }, pawW);
     const top = el('g', { id: 'pawTop' + side, class: 'pawWrap' }); head.after(top);   // raised paws draw in front of the face; the arm stays behind
@@ -169,7 +169,8 @@
       const cA = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
       const e1 = [a.S[0] + L1 * Math.cos(base + cA), a.S[1] + L1 * Math.sin(base + cA)], e2 = [a.S[0] + L1 * Math.cos(base - cA), a.S[1] + L1 * Math.sin(base - cA)];
       // raised paw: elbow drops below (like bringing a hand to the face); on the desk: elbow bends away from the body
-      E = ps.up ? (e1[1] > e2[1] ? e1 : e2) : ((e1[0] - e2[0]) * a.out > 0 ? e1 : e2);
+      const sc = e => (e[0] - a.S[0]) * a.out * (ps.up ? .7 : 1) + (ps.up ? (e[1] - a.S[1]) * .8 : 0);
+      const pick = sc(e1) >= sc(e2) ? 1 : 2; if (a.eSide && a.eSide !== pick && Math.abs(sc(e1) - sc(e2)) < 30) E = a.eSide === 1 ? e1 : e2; else { E = pick === 1 ? e1 : e2; a.eSide = pick; }
       if (d0 > (L1 + L2) * .999) W = [a.S[0] + dx / d0 * d, a.S[1] + dy / d0 * d];
       const ang = deg(Math.atan2(W[1] - E[1], W[0] - E[0]));
       turn = ps.up ? clamp(((ang + 90 + 540) % 360 - 180) * .5, -38, 38) : clamp((((ang - 90) + 540) % 360 - 180) * .4, -26, 26);
@@ -198,8 +199,10 @@
     const fr = ps.up || W[1] < 1195; if (a.front !== fr) { if (fr) head.after(a.g); else $('armL_grp').before(a.g); a.front = fr; }   // any paw up near the face draws in front of it   // a raised arm passes in front of the head
     a.ig.setAttribute('x1', S[0]); a.ig.setAttribute('y1', S[1]); a.ig.setAttribute('x2', E[0]); a.ig.setAttribute('y2', E[1]);
     const C = [2 * E[0] - (S[0] + W[0]) / 2, 2 * E[1] - (S[1] + W[1]) / 2]; a.C = C;
-    const d = `M${S[0].toFixed(1)} ${S[1].toFixed(1)}L${E[0].toFixed(1)} ${E[1].toFixed(1)}L${W[0].toFixed(1)} ${W[1].toFixed(1)}`;   // upper arm + forearm, round elbow joint
-    a.ink.setAttribute('d', d); a.fur.setAttribute('d', d); a.d = d;
+    const r1 = Math.min(26, Math.hypot(E[0] - S[0], E[1] - S[1]) * .3), r2 = Math.min(26, Math.hypot(W[0] - E[0], W[1] - E[1]) * .3), u1 = Math.hypot(E[0] - S[0], E[1] - S[1]) || 1, u2 = Math.hypot(W[0] - E[0], W[1] - E[1]) || 1;
+    const E1 = [E[0] - (E[0] - S[0]) / u1 * r1, E[1] - (E[1] - S[1]) / u1 * r1], E2 = [E[0] + (W[0] - E[0]) / u2 * r2, E[1] + (W[1] - E[1]) / u2 * r2];
+    const f = v => v.toFixed(1), d = `M${f(S[0])} ${f(S[1])}L${f(E1[0])} ${f(E1[1])}Q${f(E[0])} ${f(E[1])} ${f(E2[0])} ${f(E2[1])}L${f(W[0])} ${f(W[1])}`;   // upper arm + forearm, softly rounded elbow
+    a.ink.setAttribute('d', d); a.fur.setAttribute('d', d); a.d = d; a.ink.setAttribute('stroke-width', (77 + 24 * (ST.inkK ?? 1)).toFixed(1));
     a.grad.setAttribute('x1', S[0]); a.grad.setAttribute('y1', S[1]); a.grad.setAttribute('x2', W[0]); a.grad.setAttribute('y2', W[1]);
     const bend = Math.abs(((deg(Math.atan2(E[1] - S[1], E[0] - S[0])) - deg(Math.atan2(W[1] - E[1], W[0] - E[0])) + 540) % 360) - 180);
     a.crease.setAttribute('d', bend > 25 ? `M${(E[0] - a.out * 10).toFixed(1)} ${(E[1] - 14).toFixed(1)}q${(-a.out * 12).toFixed(1)} 12 ${(-a.out * 6).toFixed(1)} 26` : '');
@@ -220,7 +223,7 @@
     PageUp: 'Backspace', PageDown: 'Enter', NumpadEnter: 'Enter' };
   const keyFor = code => KEYS[code] ? code : ALIAS[code] || (/^F(\d+)$/.test(code) ? ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'Backspace', 'Backspace'][+code.slice(1) - 1] || 'Backspace' : /^Numpad/.test(code) ? 'Enter' : 'Space');
   const RIGHT_SIDE = new Set(['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'Escape', 'CapsLock', 'ShiftLeft', 'ControlLeft', 'AltLeft', 'MetaLeft', 'Space']);
-  function keyDown(code, on) { const k = KEYS[code]; if (!k) return; k.down += on ? 1 : -1; k.down = Math.max(0, k.down); k.moving = true; }
+  function keyDown(code, on) { const k = KEYS[code]; if (!k) return; k.down += on ? 1 : -1; k.down = Math.max(0, k.down); k.moving = true; k.el.classList.toggle('lit', k.down > 0); }
   function keyTick(dt) {   // keycaps sink with a quick ease and pop back with a tiny overshoot
     for (const k of Object.values(KEYS)) {
       if (!k.moving) continue; const goal = k.down ? 7 : 0; k.y = k.y || 0; k.v = k.v || 0;
@@ -231,15 +234,12 @@
   }
 
   // ---------------------------------------------------------------- layers above everything: key / mouse feedback, debug
-  const fx = el('g', { id: 'fxTop' }, svg), dbg = el('g', { id: 'dbg' }, svg);
-  const glow = el('filter', { id: 'keyGlow', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
-  el('feDropShadow', { dx: 0, dy: 0, stdDeviation: 9, 'flood-color': '#62FF38', 'flood-opacity': .9 }, glow);
+  const fx = el('g', { id: 'fxTop' }, svg);
   const keyLabel = c => ({ Space: 'Space', Backspace: '⌫', Enter: 'Enter', Escape: 'Esc', CapsLock: 'Caps', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', AltLeft: 'Alt', AltRight: 'Alt', MetaLeft: 'Win', MetaRight: 'Win' }[c] || c.replace(/^Key/, ''));
   // key pop-up: a little cartoon keycap that springs out of the key, clicks in, sparkles, then floats away
-  const GREEN = '#62FF38', GREEN_D = '#2E9E14', GREEN_L = '#C9FFB6';
   const eBack = t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
   function mkKeyFx(code) {
-    const K = KEYS[code], b = K.b, cx = b.x + b.width / 2, cy = b.y + b.height / 2, lab = keyLabel(code);
+    const K = KEYS[code], b = K.b, cx = b.x + b.width / 2, cy = b.y + b.height / 2, lab = keyLabel(code), PC = ST.pop || { main: '#62FF38', dark: '#2E9E14', light: '#C9FFB6' }, GREEN = PC.main, GREEN_D = PC.dark, GREEN_L = PC.light;
     const w = Math.max(64, Math.min(170, 30 + lab.length * 17, b.width + 30)), h = 62;
     const g = el('g', { class: 'keyfx' }, fx), inner = el('g', {}, g);
     el('path', { d: `M-12 ${h / 2 + 2}l12 14 12 -14z`, fill: INK }, inner);
@@ -256,7 +256,7 @@
     return { code, g, inner, face, ring, sparks, cx, cy, w, h, phase: 'hover', t: 0, held: 0, st: -1 };
   }
   const FX = new Map();
-  function fxKey(code, phase) { if (ST.keyFx === false) return; let f = FX.get(code); if (!f) { f = mkKeyFx(code); FX.set(code, f); } if (phase === 'press' && f.phase !== 'hold') { f.phase = 'press'; f.t = 0; f.held = 0; f.st = 0; f.from = f.sc || .7; } else if (phase !== 'press') { if (phase === 'hover' && f.phase !== 'hover') return; f.phase = phase; f.t = 0; } }
+  function fxKey(code, phase) { if (ST.keyFx === false || (ST.grab && phase !== 'release')) return; let f = FX.get(code); if (!f) { f = mkKeyFx(code); FX.set(code, f); } if (phase === 'press' && f.phase !== 'hold') { f.phase = 'press'; f.t = 0; f.held = 0; f.st = 0; f.from = f.sc || .7; } else if (phase !== 'press') { if (phase === 'hover' && f.phase !== 'hover') return; f.phase = phase; f.t = 0; } }
   function fxTick(dt) {
     keyTick(dt);
     for (const [code, f] of FX) {
@@ -287,16 +287,17 @@
   }
   const MFX = new Set(); let MB = null;
   function mouseFx(kind, arg) {
+    if (kind === 'click') { ST.clickFinger = arg === 'R' ? (Math.random() < .5 ? 2 : 3) : (Math.random() < .65 ? 1 : 2); }
     if (ST.mouseFx === false) return;
-    if (kind === 'click') MFX.add({ kind, side: arg === 'R' ? 1 : -1, t: 0, c: el('circle', { fill: 'none', stroke: '#62FF38', 'stroke-width': 8, filter: 'url(#keyGlow)' }, fx) });
-    else { const g = el('g', {}, fx); for (let i = 0; i < 3; i++) el('path', { d: `M-22 ${-i * 26 * arg}l22 ${-18 * arg}l22 ${18 * arg}`, fill: 'none', stroke: '#62FF38', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 1 - i * .28, filter: 'url(#keyGlow)' }, g); MFX.add({ kind, dir: arg, t: 0, g }); }
+    if (kind === 'click') MFX.add({ kind, side: arg === 'R' ? 1 : -1, t: 0, c: el('circle', { fill: 'none', stroke: (ST.pop && ST.pop.main) || '#62FF38', 'stroke-width': 9 }, fx) });
+    else { const g = el('g', {}, fx); for (let i = 0; i < 3; i++) el('path', { d: `M-22 ${-i * 26 * arg}l22 ${-18 * arg}l22 ${18 * arg}`, fill: 'none', stroke: (ST.pop && ST.pop.main) || '#62FF38', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 1 - i * .28 }, g); MFX.add({ kind, dir: arg, t: 0, g }); }
   }
 
   // ---------------------------------------------------------------- pose model
   const DEF = () => ({ body: { x: 0, y: 0, sq: 0, br: 0 }, head: { yaw: 0, pitch: 0, roll: 0, x: 0, y: 0, whisk: 0 },
     eyes: { look: [0, 0], pupil: 1, lid: 0, lidL: null, lidR: null, tilt: 0, closed: null, which: 'both', squish: 0 },
     ears: { L: [0, 0], R: [0, 0] }, mouth: 'w', mouthOpen: 1,
-    props: { blush: 0, sparkle: 0, sweat: 0, dots: 0, question: 0, anger: 0, shake: 0, sigh: 0, zzz: 0, cheeks: 0, food: 0, crumbs: 0, hearts: null, lines: null },
+    props: { bubble: 0, blush: 0, sparkle: 0, sweat: 0, dots: 0, question: 0, anger: 0, shake: 0, sigh: 0, zzz: 0, cheeks: 0, food: 0, crumbs: 0, hearts: null, lines: null },
     paws: { L: { P: [700, 1400], pose: 'idle', v: 'a', rot: 0, lift: 0, curl: 0, sq: 1, toes: [0, 0, 0, 0] }, R: { P: [1250, 1409], pose: 'idle', v: 'b', rot: 0, lift: 0, curl: 0, sq: 1, toes: [0, 0, 0, 0] } } });
   const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
   function merge(base, over) {                         // deep merge, arrays replaced
@@ -346,6 +347,7 @@
       case 'wavy': line(`M${x - 44} ${y + 14}l14 -10l15 10l15 -10l15 10l15 -10l14 10`, 9); break;
       case 'cat3open': el('path', { d: `M${x - 40} ${y}Q${x} ${y + 60 * open} ${x + 40} ${y}Z`, fill: '#5a1f1f', stroke: INK, 'stroke-width': 9, 'stroke-linejoin': 'round' }, alt); el('path', { d: `M${x - 18} ${y + 22 * open}Q${x} ${y + 40 * open} ${x + 18} ${y + 22 * open}`, fill: PINK }, alt); break;
       case 'side': line(`M${x - 10} ${y + 10}Q${x + 20} ${y + 2} ${x + 38} ${y - 10}`); break;
+      case 'tip': line(`M${x - 34} ${y - 2}Q${x - 17} ${y + 18} ${x} ${y + 4}Q${x + 17} ${y + 18} ${x + 34} ${y - 2}`, 9); tongue(10, 20, -8, 11); break;
       case 'pout': line(`M${x - 26} ${y + 16}Q${x - 13} ${y + 6} ${x} ${y + 14}Q${x + 13} ${y + 6} ${x + 26} ${y + 16}`); break;
     }
   }
@@ -357,7 +359,7 @@
   }
   const curFace = () => VIEWS[curView];
   function drawProps(F, o) {
-    const pk = F.name + JSON.stringify(o) + (ST.eyeGeoV || 0); if (F.pk === pk && !(o.zzz > .01) && !(o.crumbs > .01)) return; F.pk = pk; FRONT.pk = F === FRONT ? pk : null;
+    const pk = F.name + JSON.stringify(o) + (ST.eyeGeoV || 0); if (F.pk === pk && !(o.zzz > .01) && !(o.crumbs > .01) && !(o.bubble > .01)) return; F.pk = pk; FRONT.pk = F === FRONT ? pk : null;
     for (const v of Object.values(VIEWS)) if (v !== F) { v.props.innerHTML = ''; v.pk = null; }
     F.props.innerHTML = ''; headProps.innerHTML = '';
     const u = F.u;
@@ -376,6 +378,7 @@
       for (const [dx, dy] of [[-20, -14], [18, -20], [4, 12], [-26, 18], [26, 14]]) if (Math.hypot(dx, dy) < r - 10) el('circle', { cx: cx + dx * o.food, cy: cy + dy * o.food, r: 6, fill: '#5a3218' }, headProps);
       if (o.food < .95) el('path', { d: `M${cx + r * .35} ${cy - r * .92}l8 12l8 -10l8 12l8 -10`, fill: 'none', stroke: '#5a3218', 'stroke-width': 6, 'stroke-linejoin': 'round' }, headProps); }
     if (o.crumbs > .01) for (let i = 0; i < 6; i++) { const q = ((performance.now() / 700) + i / 6) % 1; el('circle', { cx: 1021 + (i - 2.5) * 22, cy: 1080 + q * 140, r: 5, fill: '#c8874a', opacity: (1 - q) * o.crumbs }, headProps); }
+    if (o.bubble > .01) { const r = 12 + 46 * o.bubble; el('circle', { cx: 1066 + r * .5, cy: 940 + r * .2, r, fill: '#bfe7ff', 'fill-opacity': .55, stroke: INK, 'stroke-width': 6 }, headProps); el('circle', { cx: 1066 + r * .2, cy: 940 - r * .25, r: r * .22, fill: '#fff', opacity: .9 }, headProps); }
     if (o.zzz > .01) for (let i = 0; i < 3; i++) { const p = ((performance.now() / 1600) + i / 3) % 1; el('text', { x: 1380 + p * 120, y: 560 - p * 220, 'font-size': 60 + p * 50, 'font-weight': 900, 'font-family': 'Arial Black, Arial', fill: '#fff', stroke: INK, 'stroke-width': 10, 'paint-order': 'stroke', opacity: (Math.sin(p * Math.PI) * o.zzz).toFixed(2) }, headProps).textContent = 'z'; }
   }
   const RENDER = { last: null };
@@ -426,7 +429,7 @@
     for (const sd of ['L', 'R']) drawArm(A[sd], p.paws[sd]);
     for (const h of HOOKS) h(p);
   }
-  const HOOKS = [];
+  const HOOKS = [], PRE = [];
 
   // ---------------------------------------------------------------- engine state
   const ST = { mode: 'mouse', speed: 1, mouseOff: [110, -1], mouseGoal: [110, -1], click: 0, t0: performance.now(), lastInput: performance.now(),
@@ -447,7 +450,7 @@
   const taps = { L: null, R: null }, toeTaps = { L: [], R: [] };
   function pawFor(code) { if (ST.mode === 'left') return 'L'; if (ST.mode === 'right' || ST.mode === 'mouse') return 'R'; return RIGHT_SIDE.has(code) ? 'R' : 'L'; }
   function press(realCode, auto) {
-    const code = keyFor(realCode); ST.lastInput = performance.now(); wake();
+    const code = keyFor(realCode); ST.lastInput = performance.now(); if (ST.grab) return; wake();
     let side = pawFor(code);
     if (code === 'Space' && ST.mode === 'both') side = taps.R && !taps.L ? 'L' : 'R';
     if (ST.clip && ST.clip.c.paws && ST.clip.c.paws.includes(side)) ST.clip.fade = 1;   // typing wins over a gesture with that paw
@@ -499,7 +502,7 @@
         a.curl = lerp(a.curl, 0, Math.min(1, dt / 120)); a.sq = 1;
         a.rot = onMouse ? 0 : Math.sin((now - ST.t0) / 1900 + (side === 'L' ? 0 : 2)) * 1.6;
         if (onMouse) {                                     // click squeezes, scroll rolls the middle toes
-          if (ST.click > .3) { a.pose = 'front'; a.toes = [.8 * ST.click, .8 * ST.click, 0, 0]; }
+          if (ST.click > .05) { const f = ST.clickFinger ?? 1, c = Math.sin(Math.min(1, ST.click) * Math.PI / 2); a.pose = 'front'; a.toes = a.toes.map((x, i) => i === f ? 1.15 * c : -.22 * c); }
           a.sq = 1 - .06 * ST.click; a.lift = -5 * ST.click;
           if (ST.scroll > 0) { const s = Math.sin(ST.scrollT / 60); a.toes = [0, -s * ST.scroll, s * ST.scroll, 0]; }
         }
@@ -567,6 +570,8 @@
       f: (p, base) => { const o = { paws: {} }; for (const sd of ['L', 'R']) { const l = Math.max(0, Math.sin(p * Math.PI * 10 + (sd === 'L' ? 0 : Math.PI))) * 15; o.paws[sd] = { lift: l, pose: l > 4 ? 'idle' : 'front', curl: l / 15 }; } return o; } },
     drum: { dur: 2400, paws: [], tags: 'paw idle', keys: [[.12, { eyes: { lid: .38, tilt: 6, look: [14, 6] }, mouth: 'flat' }], [.88, { eyes: { lid: .38, tilt: 6, look: [14, 6] }, mouth: 'flat' }]],
       f: p => { const t = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) t[i] = -Math.max(0, Math.sin(p * Math.PI * 16 - i * .9)) * 1.1; return { paws: { R: { toes: t } } }; } },
+    mouseTap: { dur: 2600, paws: [], tags: 'paw idle', keys: [[.1, { eyes: { look: [-10, 8] } }], [.9, { eyes: { look: [-10, 8] } }]],
+      f: p => { const seq = [1, 2, 1, 3, 2, 1, 0, 1], i = Math.floor(p * 16) % seq.length, s = (p * 16) % 1, t = [-.15, -.15, -.15, -.15]; t[seq[i]] = 1.1 * Math.sin(s * Math.PI); return { paws: { L: { toes: t, pose: 'front' } } }; } },
     stretch: { dur: 3400, paws: ['L', 'R'], tags: 'paw', keys: [[.18, { ...S2(up([660, 1150], 'idle'), up([1385, 1150], 'idle')), mouth: 'yawnWide', mouthOpen: .4, eyes: { lid: .45 } }],
       [.45, { ...S2(up([575, 1075], 'upBack', -6), up([1465, 1070], 'upBack', 6)), mouth: 'yawnWide', mouthOpen: 1.1, eyes: { closed: 'sleep' }, head: { pitch: .5 }, ears: { L: [18, 10], R: [18, 10] }, body: { sq: -1 } }],
       [.7, { ...S2(up([575, 1075], 'upBack', 4), up([1465, 1070], 'upBack', -4)), mouth: 'yawnWide', mouthOpen: .9, eyes: { closed: 'sleep' }, head: { pitch: .4 }, ears: { L: [18, 10], R: [18, 10] }, body: { sq: -1 } }],
@@ -608,7 +613,7 @@
     sleepy: { dur: 3200, tags: 'mood', keys: [[.2, { eyes: { lid: .55 }, head: { y: 8, roll: 3 }, ears: { L: [8, 14], R: [8, 14] } }], [.5, { eyes: { lid: .8 }, head: { y: 14, roll: 4, pitch: -.2 }, ears: { L: [10, 20], R: [10, 20] } }], [.7, { eyes: { lid: .35 }, head: { y: 4 } }], [.9, { eyes: { lid: .7 }, head: { y: 12, roll: 3 } }]] },
   };
   const VARIANTS = { wave: ['wave1', 'wave2'], point: ['pointFwd', 'pointUp', 'pointSide', 'pointLeft', 'poke'] };
-  const IDLE_POOL = [['wave', 1], ['pads', .8], ['point', .8], ['ok', .7], ['think', 1], ['groom', 1], ['lick', 1], ['scratch', 1], ['tap', 1.2], ['knead', .8], ['drum', .8], ['stretch', .7],
+  const IDLE_POOL = [['wave', 1], ['pads', .8], ['point', .8], ['ok', .7], ['think', 1], ['groom', 1], ['lick', 1], ['scratch', 1], ['tap', 1.2], ['mouseTap', 1], ['knead', .8], ['drum', .8], ['stretch', .7],
     ['lookAround', 1.4], ['lookLeft', .6], ['lookRight', .6], ['tilt', .9], ['blep', .8], ['yawn', .6], ['earFlickL', .6], ['earFlickR', .6], ['wink', .5], ['talk', .4], ['love', .4], ['nodUp', .4], ['eat', .5], ['yap', .4]];
   function pickIdle(idleFor) {
     let pool = IDLE_POOL.map(([k, w]) => [k, k === ST.lastClip || (ST.disabled && ST.disabled.has(k)) ? 0 : w]);
@@ -618,7 +623,7 @@
     for (const [k, w] of pool) { r -= w; if (r <= 0) return k; } return pool[0][0];
   }
   function play(name, auto) {
-    if (name === 'sleep') { ST.sleep = .01; ST.clip = null; return; }
+    if (name === 'sleep') { ST.sleep = .01; ST.clip = null; pickSleep(); return; }
     if (name === 'wake') { wake(); return; }
     const pick = VARIANTS[name] ? VARIANTS[name][Math.floor(Math.random() * VARIANTS[name].length)] : name;
     const c = C[pick]; if (!c) return;
@@ -634,6 +639,7 @@
       A[sd].turn = 0;
     }
   }
+  function pickSleep() { const pref = ST.sleepPref || 'random'; ST.sleepStyle = SLEEP_STYLES.includes(pref) ? pref : SLEEP_STYLES[Math.floor(Math.random() * SLEEP_STYLES.length)]; }
   function wake() { if (ST.sleep > 0) { ST.sleep = 0; if (!ST.clip) play('earPerk', true); } }
   function clipPose(clip, base) {
     const c = clip.c, p = clamp(clip.t / c.dur, 0, 1), ks = [[0, null], ...c.keys, [1, null]];
@@ -643,6 +649,26 @@
     let out = mix(A0, A1, u);
     if (c.f) { const extra = c.f(p, base); if (extra) out = merge(out, extra); }
     return out;
+  }
+
+  // ---------------------------------------------------------------- subtle typing faces + sleeping styles
+  const TYPE_FACES = {
+    focus: (b, w) => { b.eyes.lid = .22 * w; if (w > .5) b.mouth = 'flat'; },
+    smile: (b, w) => { if (w > .4) b.mouth = 'smile'; b.eyes.lid = .1 * w; },
+    tongue: (b, w) => { if (w > .5) b.mouth = 'tip'; b.eyes.lid = .18 * w; },
+    pout: (b, w) => { if (w > .5) b.mouth = 'pout'; b.eyes.pupil = 1 - .06 * w; },
+    curious: (b, w) => { b.eyes.pupil = 1 + .12 * w; b.ears.L[0] -= 6 * w; b.ears.R[0] -= 6 * w; },
+    determined: (b, w) => { b.eyes.lid = .2 * w; b.eyes.tilt = 7 * w; if (w > .5) b.mouth = 'flat'; },
+    hum: (b, w, t) => { b.eyes.lid = .3 * w; if (w > .4) b.mouth = 'smile'; b.head.roll += Math.sin(t / 380) * 2 * w; },
+  };
+  const SLEEP_STYLES = ['nod', 'droop', 'tilt', 'bubble', 'paws', 'smile'];
+  function sleepStyle(b, sl, br, t) {
+    const k = ST.sleepStyle || 'nod';
+    if (k === 'droop') { b.head.y += 22 * sl; b.head.pitch = -.6 * sl; b.ears = { L: [10 * sl, 42 * sl], R: [10 * sl, 42 * sl] }; }
+    else if (k === 'tilt') { b.head.roll += 12 * sl; b.head.x += 10 * sl; if (sl > .6) { b.mouth = 'o'; b.mouthOpen = .35 + .3 * br; } b.ears.R = [4, 30 * sl]; }
+    else if (k === 'bubble') { if (sl > .7) { b.props.bubble = .25 + .75 * br; b.mouth = 'o'; b.mouthOpen = .25; } }
+    else if (k === 'paws') { if (sl > .4) { const q = clamp((sl - .4) / .6, 0, 1); b.paws.L = { ...b.paws.L, P: mix(b.paws.L.P, [915, 1195], q), pose: q > .5 ? 'upBack' : b.paws.L.pose, rot: 24 * q, lift: 0 }; b.paws.R = { ...b.paws.R, P: mix(b.paws.R.P, [1127, 1195], q), pose: q > .5 ? 'upBack' : b.paws.R.pose, rot: -24 * q, lift: 0 }; b.head.y += 16 * q; b.eyes.closed = 'happy'; } }
+    else if (k === 'smile') { if (sl > .5) { b.eyes.closed = 'happy'; b.mouth = 'smile'; b.props.blush = .5; } }
   }
 
   // ---------------------------------------------------------------- frame loop
@@ -660,15 +686,15 @@
     tickPaws(dt, now); fxTick(dt);
     // sleep stages
     const idleFor = now - ST.lastInput;
-    if (ST.autoSleep && !ST.demo && idleFor > ST.sleepT && ST.sleep === 0 && !ST.clip) { play('yawn', true); ST.sleep = .01; }
+    if (ST.autoSleep && !ST.demo && idleFor > ST.sleepT && ST.sleep === 0 && !ST.clip) { play('yawn', true); ST.sleep = .01; pickSleep(); }
     if (ST.sleep > 0) ST.sleep = Math.min(1, ST.sleep + dt / 1600);
     const sl = ease(ST.sleep);
     // base life
     // breathing: deeper and faster after a long typing burst (heavy breath), slow when asleep
-    ST.fatigue = clamp((ST.fatigue || 0) + (ST.energy > .55 ? dt / 7000 : -dt / 16000), 0, 1);
-    const heavy = ST.breathMode === 'heavy' ? 1 : ST.breathMode === 'normal' ? 0 : ST.fatigue;
-    ST.brPh = (ST.brPh || 0) + dt / (ST.sleep > .5 ? 3000 : 2000 - 900 * heavy) * Math.PI * 2;
-    const br = ST.breathe ? (1 - Math.cos(ST.brPh)) / 2 * (ST.breathDepth ?? 1) * (1 + 1.6 * heavy) : 0;
+    const heavy = ST.breathMode === 'heavy' ? .5 : 0;
+    ST.typing = lerp(ST.typing || 0, ST.energy > .12 ? 1 : 0, Math.min(1, dt / 300));                 // no breathing motion while typing
+    ST.brPh = (ST.brPh || 0) + dt / (ST.sleep > .5 ? 3200 : 2600) * Math.PI * 2;
+    const br = ST.breathe ? (1 - Math.cos(ST.brPh)) / 2 * (ST.breathDepth ?? 1) * (1 + 1.2 * heavy) * (1 - ST.typing) : 0;
     // key press body kick
     let kk = 0; if (ST.kick) { ST.kick.t += dt; const q = ST.kick.t / 220; kk = q < 1 ? Math.sin(q * Math.PI) * ST.kick.big : 0; if (q >= 1) ST.kick = null; }
     ST.dip = { L: ST.kick && ST.kick.side === 'L' ? 7 * kk : 0, R: ST.kick && ST.kick.side === 'R' ? 7 * kk : 0 };
@@ -688,13 +714,18 @@
     const base = DEF();
     base.body = { x: ST.lean, y: bob * .4 + 2 * kk, sq: .5 * kk, br };
     base.head = { yaw: 0, pitch: 0, roll: 4 * sl + ST.lean * .3 + ST.tiltKick + (ST.cursor ? clamp(ST.cursor[0] / 26, -1, 1) * 4 : 0), x: ST.lean * .2, y: bob + 14 * sl + (ST.kick && ST.kick.big > .9 ? 5 * kk : 0) - 3 * heavy * br, whisk: Math.sin(t / 900) * 1.2 };
-    if (heavy > .6 && ST.sleep === 0) { base.mouth = 'pant'; base.mouthOpen = .4 + .6 * br / (1 + 1.6 * heavy); }
     base.eyes = { ...base.eyes, look: ST.look, squish, lid: sl > 0 ? clamp(sl / .35, 0, 1) : 0, closed: sl > .35 ? 'sleep' : null };
     base.ears = { L: [8 * sl + 3 * ST.energy * -1, 14 * sl], R: [8 * sl - 3 * ST.energy, 14 * sl] };
     base.props.zzz = sl > .9 ? 1 : 0;
     if (sl > .5) base.head.pitch = -.3;
+    // mouse active: body and head drift a little toward where the eyes look
+    if (ST.cursor && sl < .3) { const c = ST.cursor, m = ST.mouseAct = lerp(ST.mouseAct || 0, 1, Math.min(1, dt / 400)); base.body.x += c[0] * .32 * m; base.head.x += c[0] * .3 * m; base.head.y += c[1] * .35 * m; base.ears.L[0] += c[0] * .12 * m; base.ears.R[0] -= c[0] * .12 * m; }
+    else ST.mouseAct = 0;
+    // typing: small, calm expressions that change every few seconds
+    if (ST.typing > .05 && sl === 0) { ST.tfT = (ST.tfT || 0) - dt; if (ST.tfT < 0 || !ST.tf) { const ks = Object.keys(TYPE_FACES).filter(k => k !== ST.tfK); ST.tfK = ks[Math.floor(Math.random() * ks.length)]; ST.tf = TYPE_FACES[ST.tfK]; ST.tfT = rnd(3500, 7500); } ST.tf(base, ST.typing, t); }
     if (!ST.allowTurn) { base.head.yaw = 0; }
     for (const sd of ['L', 'R']) { const a = P0[sd]; base.paws[sd] = { P: [a.P[0] + (a.off ? a.off[0] : 0), a.P[1] + (a.off ? a.off[1] : 0)], pose: a.pose, v: a.v, rot: a.rot, lift: a.lift, curl: a.curl, sq: a.sq, toes: [...a.toes] }; }
+    if (sl > 0) sleepStyle(base, sl, br, t);
     // idle director: variations after a few quiet seconds
     if (ST.idleVar && !ST.clip && !ST.demo && ST.sleep === 0 && !taps.L && !taps.R && idleFor > 3500) { ST.nextVar -= dt; if (ST.nextVar < 0) { const k = pickIdle(idleFor); if (k) play(k, true); ST.nextVar = rnd(4500, 9000); } }
     // clip layer
@@ -706,22 +737,8 @@
       else { const cp = clipPose(cl, base); pose = cl.fade ? mix(cp, base, cl.fade) : cp; }
     }
     if (ST.override) pose = resolvePaws(merge(pose, JSON.parse(JSON.stringify(ST.override))));
+    for (const f of PRE) pose = f(pose, dt) || pose;
     render(pose);
-    debugDraw();
-  }
-
-  // ---------------------------------------------------------------- debug: bones + reach zones
-  function debugDraw() {
-    dbg.innerHTML = ''; if (!ST.debug) return;
-    const toSvg = (g, x, y) => { const m = svg.getScreenCTM().inverse().multiply(g.getScreenCTM()); return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; };
-    const dot = (p, c, r = 13) => el('circle', { cx: p[0], cy: p[1], r, fill: c, stroke: '#fff', 'stroke-width': 4 }, dbg);
-    const bone = (pts, c = '#ff2e7e', w = 7) => el('path', { d: 'M' + pts.map(p => p.join(' ')).join('L'), fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, dbg);
-    for (const a of Object.values(A)) {
-      const ps = a.ps; const palm = toSvg(a.pawG, ps.anchor[0], ps.anchor[1] + (ps.up ? -20 : 14));
-      bone([a.S, a.E, a.W]); bone([a.W, palm], '#a06cff');
-      if (ps.toeRig) { const R = ps.toeRig; for (let k = 0; k < 4; k++) { const x = (R.cuts[k] + R.cuts[k + 1]) / 2, b = toSvg(a.pawG, x, R.top), t = toSvg(a.pawG, x, R.bot - 3); bone([palm, b, t], '#a06cff', 5); dot(t, '#a06cff', 8); } }
-      dot(a.S, '#ff2e7e'); dot(a.E, '#ffd43b'); dot(a.W, '#6fb7f2'); dot(palm, '#a06cff', 10);
-    }
   }
 
   // ---------------------------------------------------------------- static posing (animation sheets)
@@ -752,7 +769,7 @@
     if (name === 'hold') { setMode('mouse'); step(n => { if (n > 5) return false; const k = ['KeyW', 'KeyD', 'KeyA', 'Space', 'KeyS', 'KeyW'][n]; press(k); setTimeout(() => release(k), 900 / ST.speed); }, 1300); }
     if (name === 'mouseKeys') { setMode('mouse'); step(n => { if (n > SENT.length * 2) return false; press(toCode(SENT[n % SENT.length]), true); const a = n / 9; ST.mouseGoal = [110 + 45 * Math.sin(a), 14 * Math.cos(a * 1.3)]; if (n % 11 === 10) { ST.click = 1; mouseFx('click', 'L'); } if (n % 13 === 12) { ST.scroll = 1; mouseFx('scroll', 1); } }, 170); }
     if (name === 'mouseSlide') { setMode('mouse'); step(n => { if (n > 80) return false; const p = (1 - Math.cos(n / 40 * Math.PI)) / 2; ST.mouseGoal = [110 * p, -1 * p]; if (n === 40 || n === 80) { ST.click = 1; mouseFx('click', 'L'); } }, 60); }
-    if (name === 'showreel') { const list = Object.keys(C).filter(k => !k.startsWith('ear')); step(n => { if (n >= list.length) return false; play(list[n]); hudText('▶ ' + list[n]); }, n => (C[Object.keys(C).filter(k => !k.startsWith('ear'))[n - 1]]?.dur || 1000) + 400); }
+    if (name === 'showreel') { const list = Object.keys(C).filter(k => !k.startsWith('ear')); step(n => { if (n >= list.length) return false; play(list[n]); }, n => (C[Object.keys(C).filter(k => !k.startsWith('ear'))[n - 1]]?.dur || 1000) + 400); }
   }
 
   // ---------------------------------------------------------------- input + UI
@@ -774,19 +791,8 @@
     stage.addEventListener('wheel', e => { if (ST.noStagePointer) return; e.preventDefault(); ST.scroll = 1; mouseFx('scroll', e.deltaY < 0 ? 1 : -1); ST.lastInput = performance.now(); wake(); }, { passive: false });
     stage.addEventListener('contextmenu', e => e.preventDefault());
   }
-  function hud(real, drawn, side) { hudText(`${real} → ${keyLabel(drawn)} · ${side === 'L' ? 'left paw' : 'right paw'}`); }
-  function hudText(s) { const h = $('hud'); if (h) h.textContent = s; }
-  const on = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
-  on('[data-mode]', b => b.onclick = () => { stopDemo(); setMode(b.dataset.mode); });
-  on('[data-demo]', b => b.onclick = () => ST.demo === b.dataset.demo ? stopDemo() : runDemo(b.dataset.demo));
-  on('[data-clip]', b => b.onclick = () => { stopDemo(); play(b.dataset.clip); hudText('▶ ' + b.dataset.clip); });
-  on('[data-pose]', b => { if (b.tagName !== 'BUTTON') return; b.onclick = () => { const cur = ST.override && ST.override.paws && ST.override.paws.L.pose === b.dataset.pose; ST.override = cur ? null : { paws: { L: { pose: b.dataset.pose }, R: { pose: b.dataset.pose } } }; on('button[data-pose]', x => x.classList.toggle('on', !cur && x.dataset.pose === b.dataset.pose)); }; });
-  const bind = (id, ev, fn) => { const e = $(id); if (e) e[ev] = fn; };
-  bind('dbgT', 'onchange', e => ST.debug = e.target.checked); bind('brT', 'onchange', e => ST.breathe = e.target.checked); bind('slT', 'onchange', e => ST.autoSleep = e.target.checked); bind('varT', 'onchange', e => ST.idleVar = e.target.checked);
-  bind('speed', 'oninput', e => { ST.speed = +e.target.value; $('speedV').textContent = (+e.target.value).toFixed(2).replace(/\.?0+$/, '') + '×'; });
-  const headTest = () => { const y = +$('yawS').value, p = +$('pitS').value; ST.override = y || p ? { head: { yaw: y, pitch: p } } : null; };
-  bind('yawS', 'oninput', headTest); bind('pitS', 'oninput', headTest);
+  function hud() {}
   setMode('mouse');
-  window.NewCat = { FRONT, hooks: HOOKS, resetPaws, ST, A, KEYS, CLIPS: C, VIEWS, press, release, play, setMode, runDemo, stopDemo, pose, render, svg, el, defs, mouseFx, parts: { body, head, mouse } };
+  window.NewCat = { FRONT, hooks: HOOKS, pre: PRE, P0, restFor, keyDown, fxKey, wake, SLEEP_STYLES, mix, merge, DEF, resetPaws, ST, A, KEYS, CLIPS: C, VIEWS, press, release, play, setMode, runDemo, stopDemo, pose, render, svg, el, defs, mouseFx, parts: { body, head, mouse } };
   requestAnimationFrame(frame);
 })();

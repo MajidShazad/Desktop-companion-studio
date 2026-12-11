@@ -49,7 +49,9 @@ doFile('rig.js', LIGHT, 'browser');     // cat rig and animation clips (runs eve
 doFile('skin.js', LIGHT, 'browser');    // flat colours, patterns + textures
 doFile('extras.js', LIGHT, 'browser');  // tail + silhouette
 doFile('looks.js', LIGHT, 'browser');   // colours, eyes, head + body types
+doFile('scene.js', LIGHT, 'browser');   // chair, keyboard / mouse themes, desk prop
+doFile('grab.js', LIGHT, 'browser');    // pick up, swing, fall, land, hover
 doFile('app.js', LIGHT, 'browser');     // overlay glue: input, drag, stats
-doFile('panel.js', HEAVY, 'browser');   // control panel UI
+doFile('panel.js', LIGHT, 'browser');   // control panel UI
 // paws-data.js is pure path data and the pages have no inline scripts: both left alone.
 console.log('Done.');

@@ -11,10 +11,10 @@
   const setGreen = v => { green = !!v; document.documentElement.classList.toggle('green', green); };
   function apply(raw) {
     const st = Sc.upgrade(raw).state; S = st; const c = st.cats[0], b = c.behave;
-    NC.skin.set(c.skin, true); NC.looks.set(c.look); NC.tail.set(c.tail); NC.sil.set(c.sil);
+    NC.skin.set(c.skin, true); NC.looks.set(c.look); NC.tail.set(c.tail); NC.sil.set(c.sil); NC.scene.set(c.scene); NC.grab.set(b);
     if (ST.mode !== b.hands) NC.setMode(b.hands);
     ST.idleVar = b.idleVar; ST.disabled = new Set(b.idleOff || []); ST.autoSleep = b.autoSleep; ST.sleepT = Math.max(.25, b.sleepMin) * 60000;
-    ST.speed = b.speed; ST.keyFx = b.keyFx; ST.mouseFx = b.mouseFx; ST.follow = b.follow;
+    ST.speed = b.speed; ST.sleepPref = b.sleepStyle; ST.keyFx = b.keyFx; ST.mouseFx = b.mouseFx; ST.follow = b.follow;
     if (!PREVIEW) setGreen(st.ui && st.ui.greenscreen);
   }
   // ---- input (global hook in the app, forwarded by the panel in the preview)
@@ -43,15 +43,9 @@
     Sc.writeStats(s => { if (pend.keys) s.days[day] = (s.days[day] || 0) + pend.keys; s.night += pend.night; s.peakKpm = Math.max(s.peakKpm, pend.peak || 0); s.clips += clips; if (ST.sleep > .9) s.sleepMs += dt; });
     pend = { keys: 0, night: 0 };
   }, 10000);
-  // ---- drag the cat (desktop)
-  if (APP) {
-    const stage = document.getElementById('stage'); let drag = false;
-    stage.addEventListener('pointerdown', e => { if (e.button !== 0) return; drag = true; stage.setPointerCapture(e.pointerId); API.drag('start', e.screenX, e.screenY); });
-    stage.addEventListener('pointermove', e => { if (drag) API.drag('move', e.screenX, e.screenY); });
-    const end = e => { if (!drag) return; drag = false; API.drag('end', e.screenX, e.screenY); };
-    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
-    stage.addEventListener('dblclick', () => NC.play('love'));
-  }
+  // ---- pick her up / drag the window (grab.js); double click = love
+  NC.grab.attach(APP ? API : null);
+  document.getElementById('stage').addEventListener('dblclick', () => NC.play('love'));
   addEventListener('catlevel', () => NC.play('love'));
   // ---- wiring
   if (APP) { API.onConfig(apply); API.onInput(input); API.onTest(n => NC.play(n)); API.ready(); }

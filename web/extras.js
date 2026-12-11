@@ -7,8 +7,6 @@
   const NC = window.NewCat; if (!NC) return;
   const { svg, el, defs } = NC, $ = id => document.getElementById(id), INK = '#180E0D';
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rad = d => d * Math.PI / 180;
-  const load = (k, d) => { try { return { ...d, ...(JSON.parse(localStorage.getItem(k) || 'null') || {}) }; } catch (e) { return { ...d }; } };
-  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
   // ---------------------------------------------------------------- tail
   // style: rest curve as absolute direction (deg, 0 = right, -90 = up) along s 0..1, plus shape defaults
@@ -22,8 +20,8 @@
     wave: { dir: s => -45 + 40 * Math.sin(s * Math.PI * 2.2), len: 1.1, thick: .9, taper: .5, fluff: 0, label: 'S-wave' },
   };
   const TD = { on: true, style: 'classic', length: 1, thick: 1, taper: .5, curl: 1, sway: .6, speed: 1, fluff: 0, base: '#2B282C', tip: '#FCECDC', tipLen: .16, stripes: 0, stripeCol: '#5a5560', side: 'right', x: 0, y: 0, react: true };
-  let T = load('streamies.tail.v1', TD);
-  const N = 18, ROOT = [1270, 1400], R0 = 34;
+  let T = { ...TD };
+  const N = 18, ROOT = [1185, 1430], R0 = 34;
   const tailG = el('g', { id: 'tail', 'pointer-events': 'none' }); $('bodyG').before(tailG);
   const tFill = el('path', {}, tailG), tTip = el('path', {}, tailG), tStr = el('path', {}, tailG), tSh = null, tLine = el('path', { fill: 'none', stroke: INK, 'stroke-width': 11, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, tailG);
   const J = Array.from({ length: N }, () => ({ off: 0, vel: 0 }));
@@ -55,14 +53,14 @@
     for (const k in mood) mood[k] = lerp(mood[k], mt[k], .06);
     phase += dt / 1000 * Math.PI * 2 * .32 * T.speed * mood.speed;
     const lean = p.body.x, dLean = lean - lastLean; lastLean = lean;
-    const side = T.side === 'left' ? -1 : 1, len = 600 * T.length * st.len, seg = len / (N - 1);
+    const side = T.side === 'left' ? -1 : 1, len = 540 * T.length * st.len, seg = len / (N - 1);
     const bs = ST.bodyShape || [1, 1], root = [1021 + (ROOT[0] - 1021) * side * bs[0] + p.body.x * .55 + T.x, 1667 + (ROOT[1] - 1667) * bs[1] + p.body.y + T.y];
     const pts = [root]; let prev = 0;
     for (let i = 0; i < N - 1; i++) {
       const s = i / (N - 1), j = J[i];
       let rest = st.dir(s) * T.curl - 10 * (1 - T.curl);
       rest = lerp(rest, -85 - 8 * s, mood.lift * .7);                                   // scared / happy: tail goes up
-      rest = lerp(rest, 25 + 30 * s, mood.droop * .6);                                  // sleepy: low and lazy
+      rest = lerp(rest, -25 - 25 * s, mood.droop * .6);                                  // sleepy: low and lazy, tucked behind her
       const amp = T.sway * 16 * mood.amp * (.25 + .75 * s), wave = Math.sin(phase - i * .42) * amp + (mood.thrash ? Math.sin(phase * 2.3 - i * .9) * 14 * s * mood.thrash : 0);
       const target = wave;
       j.vel += (target - j.off) * .12 - j.vel * .18 - dLean * 1.6 * s;                    // spring, damping, inertia from the body
@@ -85,73 +83,60 @@
   }
   NC.hooks.push(tick);
 
-  // ---------------------------------------------------------------- silhouette behind the whole character
-  const SD = { on: true, color: '#ffffff', thick: 16, x: 0, y: 0, rot: 0, scale: 1, opacity: 1, desk: false };
-  let SL = load('streamies.sil.v1', SD);
-  const silRoot = el('g', { id: 'charSil', 'pointer-events': 'none' }); (defs.nextSibling ? svg.insertBefore(silRoot, defs.nextSibling) : svg.appendChild(silRoot));
-  const strip = (n) => { n.removeAttribute('id'); n.removeAttribute('class'); n.removeAttribute('style'); n.removeAttribute('filter'); n.removeAttribute('clip-path'); n.removeAttribute('mask'); ['fill', 'stroke', 'stroke-width'].forEach(a => n.removeAttribute(a)); [...n.querySelectorAll('*')].forEach(x => { if (x.matches('.toonImg,.toonV,image,linearGradient,radialGradient,text')) { x.remove(); return; } ['id', 'class', 'style', 'fill', 'stroke', 'stroke-width', 'filter', 'clip-path', 'mask', 'opacity'].forEach(a => x.removeAttribute(a)); }); return n; };
-  const sTail = el('path', {}, silRoot), sBody = el('g', {}, silRoot), sHead = el('g', {}, silRoot);
-  { const bc = $('body').cloneNode(true); bc.querySelectorAll('.feet').forEach(n => n.remove()); sBody.appendChild(strip(bc)); }   // feet are hidden in the desk scene
-  const sHeadE = strip($('head').cloneNode(true)); sHead.appendChild(sHeadE);
-  const sEar = { L: el('path', {}, sHead), R: el('path', {}, sHead) };
-  const sArm = {}, sPaw = {}, poseClones = {};
-  for (const s of ['L', 'R']) { sArm[s] = el('path', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, silRoot); sPaw[s] = el('g', {}, silRoot); }
-  const desk = el('g', {}, silRoot); desk.appendChild(strip($('pad').cloneNode(true))); const sKb = strip($('keyboard').cloneNode(true)); desk.appendChild(sKb); const sMouse = el('g', {}, desk); sMouse.appendChild(strip($('mouseG').cloneNode(true)));
-  silRoot.insertBefore(desk, silRoot.firstChild);
-  function poseClone(a) {
+  // ---------------------------------------------------------------- silhouette + outer outline behind the whole character
+  // Two copies of the live shape: the coloured sticker border (offset / rotate / scale allowed) and a dark outer outline that
+  // always hugs the cat. Both copy the geometry every frame: body, head, ears, arms, paws, tail (+ legs while she is held).
+  const SD = { on: true, color: '#ffffff', thick: 16, x: 0, y: 0, rot: 0, scale: 1, opacity: 1, desk: false, ink: 0, inkAll: 1 };
+  let SL = { ...SD };
+  const strip = (n) => { n.removeAttribute('id'); n.removeAttribute('class'); n.removeAttribute('style'); n.removeAttribute('filter'); n.removeAttribute('clip-path'); n.removeAttribute('mask'); ['fill', 'stroke', 'stroke-width'].forEach(a => n.removeAttribute(a)); [...n.querySelectorAll('*')].forEach(x => { if (x.matches('image,linearGradient,radialGradient,text')) { x.remove(); return; } ['id', 'class', 'style', 'fill', 'stroke', 'stroke-width', 'filter', 'clip-path', 'mask', 'opacity'].forEach(a => x.removeAttribute(a)); }); return n; };
+  const world = $('Layer_1'), HE = $('head');
+  function mkSil(id) {
+    const root = el('g', { id, 'pointer-events': 'none' }); world.before(root);
+    const o = { root, tail: el('path', {}, root), body: el('g', {}, root), head: el('g', {}, root), arm: {}, paw: {}, clones: {} };
+    const bc = $('body').cloneNode(true); o.feet = [...bc.querySelectorAll('.feet')]; o.bodyIn = strip(bc); o.body.appendChild(o.bodyIn);
+    o.headIn = strip($('head').cloneNode(true)); o.head.appendChild(o.headIn); o.ear = { L: el('path', {}, o.head), R: el('path', {}, o.head) };
+    for (const s of ['L', 'R']) { o.arm[s] = el('path', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, root); o.paw[s] = el('g', {}, root); }
+    o.desk = el('g', {}, root); o.desk.appendChild(strip($('pad').cloneNode(true))); o.desk.appendChild(strip($('keyboard').cloneNode(true))); o.mouse = el('g', {}, o.desk); o.mouse.appendChild(strip($('mouseG').cloneNode(true)));
+    root.insertBefore(o.desk, root.firstChild);
+    return o;
+  }
+  const SIL = mkSil('charSil'), INKS = mkSil('charInk');
+  function poseClone(o, a) {
     const key = a.shown; if (!key) return null;
-    if (!poseClones[key]) { const c = strip(a.poses[key].g.cloneNode(true)); c.removeAttribute('data-pose'); c.style.display = ''; poseClones[key] = c; }
-    return poseClones[key];
+    if (!o.clones[key]) { const c = strip(a.poses[key].g.cloneNode(true)); c.removeAttribute('data-pose'); c.style.display = ''; o.clones[key] = c; }
+    return o.clones[key];
+  }
+  const live = id => { const e = $(id); return e ? e.getAttribute('transform') || '' : ''; };
+  function draw(o, w, color, extra) {
+    const r = o.root; r.setAttribute('fill', color); r.setAttribute('stroke', color); r.setAttribute('stroke-width', w * 2); r.setAttribute('stroke-linejoin', 'round');
+    o.tail.setAttribute('d', T.on ? tailOutline : '');
+    o.body.setAttribute('transform', live('bodyG')); o.bodyIn.setAttribute('transform', live('body'));
+    const held = !!(NC.ST.grab && NC.ST.grab.legs > .05); o.feet.forEach(f => { f.style.display = held ? '' : 'none'; if (f.parentNode !== o.bodyIn) o.bodyIn.appendChild(strip(f)); });
+    if (held) { const lf = document.querySelectorAll('#body .feet'); o.feet.forEach((f, i) => lf[i] && f.setAttribute('transform', lf[i].getAttribute('transform') || '')); }
+    o.head.setAttribute('transform', live('headG')); o.headIn.setAttribute('transform', live('head')); o.headIn.setAttribute('rx', HE.getAttribute('rx')); o.headIn.setAttribute('ry', HE.getAttribute('ry'));
+    for (const s of ['L', 'R']) {
+      o.ear[s].setAttribute('d', $('ear' + s).getAttribute('d')); o.ear[s].setAttribute('transform', live('ear' + s + 'G'));
+      const a = NC.A[s]; o.arm[s].setAttribute('d', a.d || ''); o.arm[s].setAttribute('stroke-width', (+a.ink.getAttribute('stroke-width') || 101) + w * 2);
+      const c = poseClone(o, a); if (c && c.parentNode !== o.paw[s]) { o.paw[s].innerHTML = ''; o.paw[s].appendChild(c); }
+      o.paw[s].setAttribute('transform', a.pawG.getAttribute('transform') || ''); o.paw[s].setAttribute('stroke-width', (w * 2 / (a.ps ? a.ps.s : 2.3)).toFixed(2));
+    }
+    o.desk.style.display = extra ? '' : 'none'; o.mouse.setAttribute('transform', live('mouseG'));
+    r.setAttribute('transform', (NC.ST.worldT || '') + (o === SIL ? ` translate(${SL.x} ${SL.y}) translate(1021 1150) rotate(${SL.rot}) scale(${SL.scale}) translate(-1021 -1150)` : ''));
   }
   function silTick() {
-    if (!SL.on) { silRoot.style.display = 'none'; return; } silRoot.style.display = '';
-    silRoot.setAttribute('transform', `translate(${SL.x} ${SL.y}) translate(1021 1150) rotate(${SL.rot}) scale(${SL.scale}) translate(-1021 -1150)`);
-    silRoot.setAttribute('fill', SL.color); silRoot.setAttribute('stroke', SL.color); silRoot.setAttribute('stroke-width', SL.thick * 2); silRoot.setAttribute('stroke-linejoin', 'round'); silRoot.setAttribute('opacity', SL.opacity);
-    sTail.setAttribute('d', tailOutline);
-    sBody.setAttribute('transform', $('bodyG').getAttribute('transform') || '');
-    sHead.setAttribute('transform', $('headG').getAttribute('transform') || '');
-    sHeadE.setAttribute('transform', $('head').getAttribute('transform') || '');
-    for (const s of ['L', 'R']) {
-      sEar[s].setAttribute('d', $('ear' + s).getAttribute('d')); sEar[s].setAttribute('transform', $('ear' + s + 'G').getAttribute('transform') || '');
-      const a = NC.A[s]; sArm[s].setAttribute('d', a.d || ''); sArm[s].setAttribute('stroke-width', 92 + SL.thick * 2);
-      const c = poseClone(a); if (c && c.parentNode !== sPaw[s]) { sPaw[s].innerHTML = ''; sPaw[s].appendChild(c); }
-      sPaw[s].setAttribute('transform', a.pawG.getAttribute('transform') || ''); sPaw[s].setAttribute('stroke-width', (SL.thick * 2 / (a.ps ? a.ps.s : 2.3)).toFixed(2));
-    }
-    desk.style.display = SL.desk ? '' : 'none'; sMouse.setAttribute('transform', $('mouseG').getAttribute('transform') || '');
+    SIL.root.style.display = SL.on ? '' : 'none'; if (SL.on) { draw(SIL, SL.thick + (SL.ink || 0), SL.color, SL.desk); SIL.root.setAttribute('opacity', SL.opacity); }
+    INKS.root.style.display = SL.ink > 0 ? '' : 'none'; if (SL.ink > 0) draw(INKS, SL.ink, INK, SL.desk);
   }
   NC.hooks.push(silTick);
 
-  // ---------------------------------------------------------------- panels
-  function panel(id, schema, get, set, key) {
-    const UI = $(id); if (!UI) return;
-    const row = (label, html) => `<div class="row"><label>${label}</label>${html}</div>`;
-    UI.innerHTML = schema.map(f => f.p ? `<p>${f.p}</p>` : f.t === 'range' ? row(f.l, `<input type="range" data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}"><output data-o="${f.k}"></output>`)
-      : f.t === 'color' ? row(f.l, `<input type="color" data-k="${f.k}">`) : f.t === 'check' ? row(f.l, `<input type="checkbox" data-k="${f.k}">`)
-      : row(f.l, `<select data-k="${f.k}">${f.o.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`)).join('');
-    const sync = () => { const o = get(); UI.querySelectorAll('[data-k]').forEach(i => { const k = i.dataset.k; if (i.type === 'checkbox') i.checked = !!o[k]; else i.value = o[k]; const out = UI.querySelector(`[data-o="${k}"]`); if (out) out.textContent = (+o[k]).toFixed(i.step >= 1 ? 0 : 2); }); };
-    UI.addEventListener('input', e => { const i = e.target, k = i.dataset.k; if (!k) return; const o = get(); o[k] = i.type === 'checkbox' ? i.checked : (i.type === 'range' ? +i.value : i.value); set(o, k); store(key, o); sync(); });
-    sync(); return sync;
+  // ---------------------------------------------------------------- outline thickness for every ink line of the scene
+  let INKED = null;
+  function setInkAll(k) {
+    if (!INKED) { INKED = []; for (const e of world.querySelectorAll('*')) { if (e.closest('#chair,#deskProp,defs')) continue; const cs = getComputedStyle(e); if (/^rgb\(24, 14, 13\)/.test(cs.stroke)) { const w = parseFloat(cs.strokeWidth); if (w > 0) INKED.push([e, w]); } } }
+    for (const [e, w] of INKED) e.style.strokeWidth = (w * k).toFixed(2);
+    NC.ST.inkK = k; tLine.setAttribute('stroke-width', 11 * k);
   }
-  const tailSync = panel('tailUI', [
-    { k: 'on', l: 'Show tail', t: 'check' },
-    { k: 'style', l: 'Style', o: Object.entries(STYLES).map(([k, v]) => [k, v.label]) },
-    { k: 'length', l: 'Length', t: 'range', min: .3, max: 1.6, step: .05 }, { k: 'thick', l: 'Thickness', t: 'range', min: .4, max: 2, step: .05 },
-    { k: 'taper', l: 'Taper', t: 'range', min: 0, max: .8, step: .05 }, { k: 'curl', l: 'Curl', t: 'range', min: 0, max: 1.6, step: .05 },
-    { k: 'fluff', l: 'Fluff', t: 'range', min: 0, max: 1, step: .05 },
-    { k: 'sway', l: 'Sway amount', t: 'range', min: 0, max: 2, step: .05 }, { k: 'speed', l: 'Sway speed', t: 'range', min: .2, max: 3, step: .05 },
-    { k: 'react', l: 'React to mood', t: 'check' },
-    { k: 'base', l: 'Colour', t: 'color' }, { k: 'tip', l: 'Tip colour', t: 'color' }, { k: 'tipLen', l: 'Tip length', t: 'range', min: 0, max: .5, step: .01 },
-    { k: 'stripes', l: 'Stripes', t: 'range', min: 0, max: 8, step: 1 }, { k: 'stripeCol', l: 'Stripe colour', t: 'color' },
-    { k: 'side', l: 'Side', o: [['right', 'Right'], ['left', 'Left']] },
-    { k: 'x', l: 'Move left / right', t: 'range', min: -150, max: 150, step: 1 }, { k: 'y', l: 'Move up / down', t: 'range', min: -150, max: 150, step: 1 },
-  ], () => T, (o, k) => { if (k === 'style') { const s = STYLES[o.style]; o.taper = s.taper; o.fluff = s.fluff; } T = o; }, 'streamies.tail.v1');
-  panel('silUI', [
-    { k: 'on', l: 'Show silhouette', t: 'check' }, { k: 'color', l: 'Colour', t: 'color' },
-    { k: 'thick', l: 'Thickness', t: 'range', min: 0, max: 60, step: 1 }, { k: 'opacity', l: 'Opacity', t: 'range', min: .1, max: 1, step: .05 },
-    { k: 'x', l: 'Offset X', t: 'range', min: -120, max: 120, step: 1 }, { k: 'y', l: 'Offset Y', t: 'range', min: -120, max: 120, step: 1 },
-    { k: 'rot', l: 'Rotation', t: 'range', min: -30, max: 30, step: .5 }, { k: 'scale', l: 'Scale', t: 'range', min: .8, max: 1.3, step: .01 },
-    { k: 'desk', l: 'Include desk', t: 'check' },
-  ], () => SL, o => { SL = o; }, 'streamies.sil.v1');
-  NC.tail = { get settings() { return T; }, set(o) { T = { ...T, ...o }; tailSync && tailSync(); }, STYLES };
-  NC.sil = { headEl: sHeadE, get settings() { return SL; }, set(o) { SL = { ...SL, ...o }; } };
+
+  NC.tail = { get settings() { return T; }, set(o) { T = { ...T, ...o }; }, flick(k) { for (let i = 0; i < N; i++) J[i].vel += (k || 1) * 7 * Math.sin(i * .5) * (i / N); }, STYLES };
+  NC.sil = { get settings() { return SL; }, set(o) { SL = { ...SL, ...o }; if (Math.abs((SL.inkAll ?? 1) - (NC.ST.inkK ?? 1)) > .001 || !INKED) setInkAll(SL.inkAll ?? 1); } };
 })();

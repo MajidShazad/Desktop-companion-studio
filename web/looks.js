@@ -7,8 +7,6 @@
   const NC = window.NewCat; if (!NC) return;
   const { svg, el, defs, ST } = NC, $ = id => document.getElementById(id), INK = '#180E0D';
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-  const load = (k, d) => { try { return { ...d, ...(JSON.parse(localStorage.getItem(k) || 'null') || {}) }; } catch (e) { return { ...d }; } };
-  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
   // ---------------------------------------------------------------- colour helpers
   const rgbOf = v => { const m = v.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; };
@@ -33,9 +31,9 @@
     eyeStyle: 'design', eyeSize: 1, eyeSpace: 0, eyeY: 0, eyeTilt: 0, irisSize: 1, irisDark: .55, irisGrad: .6, irisTex: 0, outline: 1,
     pupil: 'round', pupilSize: .72, pupilW: 1, pupilColor: '#180E0D', sclera: false, scleraColor: '#ffffff', hl: 2, hlSize: 1, hlX: -.35, hlY: .4, hlFixed: true,
     lash: 'none', lashLen: 1, lashW: 1, lashColor: '#180E0D',
-    headType: 'round', headScale: .9, bodyType: 'normal', bodyW: 1, bodyH: 1, armStraight: .25, breathMode: 'auto', breathDepth: 1 };
-  let L = load('streamies.looks.v1', LD);
-  const SKIP = '#fxTop,#dbg,#charSil,#keyboard,#pad,#mouseG,.toonImg,.toonV,#aoPaws,#tail,.looksEye,#headProps,#mouthAlt';
+    headType: 'round', headScale: .9, bodyType: 'normal', bodyW: 1, bodyH: 1, armStraight: .25, breathMode: 'normal', breathDepth: 1 };
+  let L = { ...LD };
+  const SKIP = '#fxTop,#dbg,#charSil,#charInk,#keyboard,#pad,#mouseG,#chair,#deskProp,#tail,.looksEye,#headProps,#mouthAlt';
   let SCAN = null;
   function classify(rgb, isStop, prop) {
     const [h, s, l] = hsl(rgb);
@@ -110,7 +108,6 @@
   }
   function buildEyes() {
     const custom = L.eyeStyle !== 'design';
-    if (NC.toon && NC.toon.hide) NC.toon.hide(['eyeL', 'eyeR'], custom);
     for (const sd of ['L', 'R']) {
       const E = EYES[sd], b = E.base, s = sd === 'L' ? -1 : 1, { cx, cy, rx, ry } = b;
       // placement: spacing, height, size, tilt (the rig blinks / closes eyes around the moved eye)
@@ -169,47 +166,13 @@
     const key = rx + ',' + ry;
     if (key !== lastHead) {
       lastHead = key; HE.setAttribute('rx', rx); HE.setAttribute('ry', ry);
-      if (NC.sil && NC.sil.headEl) { NC.sil.headEl.setAttribute('rx', rx); NC.sil.headEl.setAttribute('ry', ry); }
       const dx = (rx - HR[0]) * .85, dy = -(ry - HR[1]) * .9; ST.earOff = { L: [-dx, dy], R: [dx, dy] };
-      if (NC.toon && NC.toon.reraster) NC.toon.reraster(['head']);
     }
     ST.headScale = L.headScale * (hd.scale || 1);
     const bd = BODIES[L.bodyType] || BODIES.normal; ST.bodyShape = [bd.s[0] * L.bodyW, bd.s[1] * L.bodyH];
     ST.armStraight = L.armStraight; ST.breathMode = L.breathMode; ST.breathDepth = L.breathDepth;
   }
 
-  // ---------------------------------------------------------------- panels
-  function panel(id, schema, onChange) {
-    const UI = $(id); if (!UI) return () => {};
-    const row = (label, html) => `<div class="row"><label>${label}</label>${html}</div>`;
-    UI.innerHTML = schema.map(f => f.p ? `<p><b>${f.p}</b></p>` : f.t === 'range' ? row(f.l, `<input type="range" data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}"><output data-o="${f.k}"></output>`)
-      : f.t === 'color' ? row(f.l, `<input type="color" data-k="${f.k}">`) : f.t === 'check' ? row(f.l, `<input type="checkbox" data-k="${f.k}">`)
-      : row(f.l, `<select data-k="${f.k}">${f.o.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`)).join('');
-    const sync = () => UI.querySelectorAll('[data-k]').forEach(i => { const k = i.dataset.k; if (i.type === 'checkbox') i.checked = !!L[k]; else i.value = L[k]; const o = UI.querySelector(`[data-o="${k}"]`); if (o) o.textContent = (+L[k]).toFixed(i.step >= 1 ? 0 : 2); });
-    UI.addEventListener('input', e => { const i = e.target, k = i.dataset.k; if (!k) return; L[k] = i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value; onChange(k); store('streamies.looks.v1', L); syncAll(); });
-    sync(); return sync;
-  }
-  const syncs = [];
-  const syncAll = () => syncs.forEach(f => f());
-  syncs.push(panel('colourUI', [
-    { k: 'variant', l: 'Variant', o: Object.entries(VARIANTS).map(([k, v]) => [k, v.label]).concat([['custom', 'Custom']]) },
-    { k: 'fur', l: 'Fur', t: 'color' }, { k: 'cream', l: 'Muzzle + belly', t: 'color' }, { k: 'pink', l: 'Ears + nose', t: 'color' }, { k: 'pad', l: 'Paw pads', t: 'color' }, { k: 'eye', l: 'Eyes', t: 'color' },
-  ], k => { if (k === 'variant' && VARIANTS[L.variant]) { const v = VARIANTS[L.variant]; Object.assign(L, { fur: v.fur, cream: v.cream, pink: v.pink, pad: v.pad, eye: v.eye }); } else if (k !== 'variant') L.variant = 'custom'; applyColours(); }));
-  syncs.push(panel('eyesUI', [
-    { k: 'eyeStyle', l: 'Eye style', o: Object.entries(STYLES).map(([k, v]) => [k, v.label]) },
-    { p: 'Placement' }, { k: 'eyeSize', l: 'Size', t: 'range', min: .6, max: 1.4, step: .01 }, { k: 'eyeSpace', l: 'Spacing', t: 'range', min: -120, max: 120, step: 1 }, { k: 'eyeY', l: 'Height', t: 'range', min: -80, max: 80, step: 1 }, { k: 'eyeTilt', l: 'Tilt', t: 'range', min: -25, max: 25, step: .5 },
-    { p: 'Iris' }, { k: 'irisSize', l: 'Iris size', t: 'range', min: 0, max: 1, step: .01 }, { k: 'irisGrad', l: 'Gradient', t: 'range', min: 0, max: 1, step: .05 }, { k: 'irisDark', l: 'Edge darkness', t: 'range', min: 0, max: 1, step: .05 }, { k: 'irisTex', l: 'Iris texture', t: 'range', min: 0, max: 1, step: .05 }, { k: 'outline', l: 'Outline', t: 'range', min: 0, max: 2.5, step: .05 },
-    { k: 'sclera', l: 'White around iris', t: 'check' }, { k: 'scleraColor', l: 'White colour', t: 'color' },
-    { p: 'Pupil' }, { k: 'pupil', l: 'Shape', o: Object.entries(PUPILS) }, { k: 'pupilSize', l: 'Size', t: 'range', min: .1, max: 1, step: .01 }, { k: 'pupilW', l: 'Width', t: 'range', min: .15, max: 1.5, step: .01 }, { k: 'pupilColor', l: 'Colour', t: 'color' },
-    { p: 'Highlights' }, { k: 'hl', l: 'Count', t: 'range', min: 0, max: 3, step: 1 }, { k: 'hlSize', l: 'Size', t: 'range', min: .2, max: 2, step: .05 }, { k: 'hlX', l: 'Left / right', t: 'range', min: -.8, max: .8, step: .01 }, { k: 'hlY', l: 'Up / down', t: 'range', min: -.8, max: .8, step: .01 }, { k: 'hlFixed', l: 'Stay put when eyes look', t: 'check' },
-    { p: 'Eyelashes' }, { k: 'lash', l: 'Lashes', o: Object.entries(LASHES) }, { k: 'lashLen', l: 'Length', t: 'range', min: .3, max: 2, step: .05 }, { k: 'lashW', l: 'Thickness', t: 'range', min: .3, max: 2.5, step: .05 }, { k: 'lashColor', l: 'Colour', t: 'color' },
-  ], k => { if (k === 'eyeStyle' && STYLES[L.eyeStyle]) { const { label, ...v } = STYLES[L.eyeStyle]; Object.assign(L, { lash: 'none', pupilColor: '#180E0D', ...v }); } buildEyes(); }));
-  syncs.push(panel('shapeUI', [
-    { k: 'headType', l: 'Head type', o: Object.entries(HEADS).map(([k, v]) => [k, v.label]) }, { k: 'headScale', l: 'Head size', t: 'range', min: .8, max: 1.25, step: .01 },
-    { k: 'bodyType', l: 'Body type', o: Object.entries(BODIES).map(([k, v]) => [k, v.label]) }, { k: 'bodyW', l: 'Body width', t: 'range', min: .8, max: 1.25, step: .01 }, { k: 'bodyH', l: 'Body height', t: 'range', min: .8, max: 1.2, step: .01 },
-    { k: 'armStraight', l: 'Straighter arms', t: 'range', min: 0, max: .6, step: .01 },
-    { p: 'Breathing' }, { k: 'breathMode', l: 'Breath', o: [['auto', 'Heavy after fast typing'], ['normal', 'Always calm'], ['heavy', 'Always heavy']] }, { k: 'breathDepth', l: 'Depth', t: 'range', min: 0, max: 2.5, step: .05 },
-  ], () => applyShape()));
   applyShape(); applyColours();
-  NC.looks = { refresh: () => applyColours(), get settings() { return L; }, set(o) { Object.assign(L, o); if (o.variant && VARIANTS[o.variant]) { const v = VARIANTS[o.variant]; Object.assign(L, { fur: v.fur, cream: v.cream, pink: v.pink, pad: v.pad, eye: v.eye }); } if (o.eyeStyle && STYLES[o.eyeStyle]) { const { label, ...v } = STYLES[o.eyeStyle]; Object.assign(L, { lash: 'none', pupilColor: '#180E0D', ...v }, o); } applyShape(); applyColours(); syncAll(); }, VARIANTS, STYLES, HEADS, BODIES };
+  NC.looks = { refresh: () => applyColours(), get settings() { return L; }, set(o) { Object.assign(L, o); if (o.variant && VARIANTS[o.variant]) { const v = VARIANTS[o.variant]; Object.assign(L, { fur: v.fur, cream: v.cream, pink: v.pink, pad: v.pad, eye: v.eye }); } if (o.eyeStyle && STYLES[o.eyeStyle]) { const { label, ...v } = STYLES[o.eyeStyle]; Object.assign(L, { lash: 'none', pupilColor: '#180E0D', ...v }, o); } applyShape(); applyColours(); }, VARIANTS, STYLES, HEADS, BODIES };
 })();

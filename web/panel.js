@@ -13,7 +13,7 @@
       getState: async () => { try { const s = JSON.parse(localStorage.getItem(K) || 'null'); return s ? { ...s, rewards: { xp } } : null; } catch (e) { return null; } },
       setState: s => { try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {} },
       test: () => {}, layout: () => {}, displays: async () => ['Display 1 (1920×1080) · main'], onLayout: () => {},
-      update: { get: async () => ({ state: 'dev', version: '5.1.0' }), check: () => {}, install: () => {}, onStatus: () => {} },
+      update: { get: async () => ({ state: 'dev', version: '5.2.0' }), check: () => {}, install: () => {}, onStatus: () => {} },
       hide: () => {}, win: () => {}, onInput: () => {}, onRewards: cb => { rw = cb; }, quit: () => {},
     };
   })();
@@ -120,12 +120,13 @@
     home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     custom: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
     anim: '<path d="M5 3l14 9-14 9z"/>',
+    scene: '<path d="M4 21v-7h16v7M6 14V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8M2 21h20"/>',
     behave: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
     layout: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>',
     progress: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.9 11H21a2 2 0 1 1 0 4z"/>',
   };
-  const PAGES = [['home', 'Home'], ['custom', 'Customize'], ['anim', 'Animations'], ['behave', 'Behaviour'], ['layout', 'Layout'], ['progress', 'Achievements'], ['settings', 'Settings']];
+  const PAGES = [['home', 'Home'], ['custom', 'Customize'], ['scene', 'Scene'], ['anim', 'Animations'], ['behave', 'Behaviour'], ['layout', 'Layout'], ['progress', 'Achievements'], ['settings', 'Settings']];
   $('#nav').innerHTML = PAGES.map(([k, l]) => `<button class="nav" data-page="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${l}</span>${k === 'progress' ? '<span class="badge" id="achBadge"></span>' : ''}</button>`).join('');
   $('#nav').onclick = e => { const b = e.target.closest('[data-page]'); if (b) go(b.dataset.page); };
   let cur = 'home', sub = 'colours';
@@ -135,7 +136,7 @@
   function render() {
     const el = $('#content'); el.innerHTML = '';
     const n = Object.keys(S.progress.done).length; const bd = $('#achBadge'); if (bd) { bd.textContent = n + '/' + Sc.CHALLENGES.length; }
-    ({ home, custom, anim, behave, layout, progress, settings })[cur](el);
+    ({ home, custom, scene, anim, behave, layout, progress, settings })[cur](el);
   }
 
   // ---- home
@@ -149,10 +150,12 @@
         <div class="card hov stat"><span class="n">${fmt(today)}</span><span class="l">Keys today</span></div>
         <div class="card hov stat"><span class="n">${Object.keys(S.progress.done).length}/${Sc.CHALLENGES.length}</span><span class="l">Achievements</span></div></div>
       <section class="card" style="margin-top:14px"><h3>Quick play</h3><div class="quick">${['wave2', 'pads', 'eat', 'yap', 'scratch', 'stretch', 'lookAround', 'love'].map(k => `<button class="btn ghost" data-play="${k}">${esc(Sc.CLIPS.find(x => x[0] === k)[1])}</button>`).join('')}</div></section>
-      <section class="card new" style="margin-top:14px"><h3>New in 5.0</h3><ul>
+      <section class="card new" style="margin-top:14px"><h3>New in 5.2</h3><ul>
         <li><b>A new cat</b> with drawn paws, toe bones, skinned ears, a dynamic tail and 42 animations.</li>
         <li><b>Flat look</b> with 11 patterns (tabby, spots, leopard, hearts…) and 7 textures.</li>
         <li><b>Real customization</b>: 9 coats, 9 eye styles, lashes, head + body types, tail styles, a silhouette.</li>
+        <li><b>Pick her up</b> by the head or an ear: she swings, falls and puts her desk back.</li>
+        <li><b>Scenes</b>: 7 themes, 6 chairs, desk buddies.</li>
         <li><b>Bouncy key pop-ups</b>, a size slider, mouse click + scroll reactions, heavy breathing after long typing.</li>
         <li><b>Fresh achievements</b>: everything starts at zero, and they are much harder now.</li></ul></section>`;
     el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
@@ -160,7 +163,7 @@
   }
 
   // ---- customize
-  const SUBS = [['colours', 'Colours'], ['eyes', 'Eyes'], ['shape', 'Head + body'], ['tail', 'Tail'], ['sil', 'Silhouette'], ['pattern', 'Pattern + texture']];
+  const SUBS = [['colours', 'Colours'], ['eyes', 'Eyes'], ['shape', 'Head + body'], ['tail', 'Tail'], ['sil', 'Outline + silhouette'], ['pattern', 'Pattern + texture']];
   function custom(el) {
     el.innerHTML = head('Customize', 'Every change shows in the preview at once and on your desktop a moment later.', '<button class="btn ghost sm" id="resetLook">Reset this tab</button>');
     const tabs = document.createElement('div'); tabs.className = 'tabs'; tabs.innerHTML = SUBS.map(([k, l]) => `<button class="tab ${k === sub ? 'on' : ''}" data-sub="${k}">${l}</button>`).join('');
@@ -197,7 +200,7 @@
       grid.appendChild(card('Head', '', controls([{ k: 'headType', t: 'chips', o: Sc.HEADS }, { k: 'headScale', l: 'Head size', t: 'range', min: .8, max: 1.25, step: .01 }], L, lookChange)));
       grid.appendChild(card('Body', '', controls([{ k: 'bodyType', t: 'chips', o: Sc.BODIES }, { k: 'bodyW', l: 'Width', t: 'range', min: .8, max: 1.25, step: .01 }, { k: 'bodyH', l: 'Height', t: 'range', min: .8, max: 1.2, step: .01 }], L, lookChange)));
       grid.appendChild(card('Arms', 'Lower = softer bend, higher = straighter.', controls([{ k: 'armStraight', l: 'Straighter arms', t: 'range', min: 0, max: .6, step: .01 }], L, lookChange)));
-      grid.appendChild(card('Breathing', 'Heavy breath kicks in after a long fast typing burst.', controls([{ k: 'breathMode', t: 'seg', o: [['auto', 'Auto heavy'], ['normal', 'Calm'], ['heavy', 'Heavy']] }, { k: 'breathDepth', l: 'Depth', t: 'range', min: 0, max: 2.5, step: .05 }], L, lookChange)));
+      grid.appendChild(card('Breathing', 'A soft breath while she rests. She holds still while you type.', controls([{ k: 'breathMode', t: 'seg', o: [['normal', 'Calm'], ['heavy', 'Deep']] }, { k: 'breathDepth', l: 'Depth', t: 'range', min: 0, max: 2.5, step: .05 }], L, lookChange)));
       el.appendChild(grid);
     }
     if (sub === 'tail') {
@@ -209,9 +212,10 @@
         k => { if (k === 'style') { const [tp, fl] = Sc.TAIL_SHAPE[T().style]; T().taper = tp; T().fluff = fl; } edit(); save(); })));
     }
     if (sub === 'sil') {
-      el.appendChild(card('Silhouette', 'A solid shape of the whole cat behind everything, like a sticker border or a drop shadow.', controls([{ k: 'on', l: 'Show silhouette', t: 'check' }, { k: 'color', l: 'Colour', t: 'color' },
-        { k: 'thick', l: 'Thickness', t: 'range', min: 0, max: 60, step: 1 }, { k: 'opacity', l: 'Opacity', t: 'range', min: .1, max: 1, step: .05 },
-        { h: 'Placement' }, { k: 'x', l: 'Offset X', t: 'range', min: -120, max: 120, step: 1 }, { k: 'y', l: 'Offset Y', t: 'range', min: -120, max: 120, step: 1 }, { k: 'rot', l: 'Rotation', t: 'range', min: -30, max: 30, step: .5 }, { k: 'scale', l: 'Scale', t: 'range', min: .8, max: 1.3, step: .01 }, { k: 'desk', l: 'Include desk', t: 'check' }, { end: 1 }], SI, () => { edit(); save(); })));
+      el.appendChild(card('Outlines', 'Dark lines: one slider for every line, one for just the outside edge of the cat.', controls([{ k: 'inkAll', l: 'All outlines', t: 'range', min: .4, max: 2.2, step: .05 }, { k: 'ink', l: 'Outside outline', t: 'range', min: 0, max: 30, step: 1 }], SI, () => { edit(); save(); })));
+      const silC = card('Silhouette', 'A solid shape of the whole cat behind everything, like a sticker border or a drop shadow.', controls([{ k: 'thick', l: 'Thickness', t: 'range', min: 0, max: 60, step: 1 }, { k: 'on', l: 'Show silhouette', t: 'check' }, { k: 'color', l: 'Colour', t: 'color' },
+        { k: 'opacity', l: 'Opacity', t: 'range', min: .1, max: 1, step: .05 },
+        { h: 'Placement' }, { k: 'x', l: 'Offset X', t: 'range', min: -120, max: 120, step: 1 }, { k: 'y', l: 'Offset Y', t: 'range', min: -120, max: 120, step: 1 }, { k: 'rot', l: 'Rotation', t: 'range', min: -30, max: 30, step: .5 }, { k: 'scale', l: 'Scale', t: 'range', min: .8, max: 1.3, step: .01 }, { k: 'desk', l: 'Include desk', t: 'check' }, { end: 1 }], SI, () => { edit(); save(); })); silC.style.marginTop = '14px'; el.appendChild(silC);
     }
     if (sub === 'pattern') {
       const ch = () => { edit(); save(); };
@@ -244,6 +248,20 @@
   }
 
   // ---- behaviour
+  function scene(el) {
+    const Sn = () => C().scene, T = Sc.SCENE_THEMES;
+    el.innerHTML = head('Scene', 'Chair, keyboard, mouse, desk pad and a little desk buddy. A theme sets them all at once.');
+    const sw = t => `<span class="dots"><i style="background:${t.kbCase}"></i><i style="background:${t.pad}"></i><i style="background:${t.accent}"></i></span>`;
+    el.appendChild(card('Theme', 'Pick a look for the whole scene, then fine-tune anything below.', controls([{ k: 'theme', t: 'chips', o: Object.entries(T).map(([k, v]) => [k, v.label, sw(v)]).concat([['custom', 'Custom', '']]) }], Sn,
+      () => { const t = T[Sn().theme]; if (t) { const { label, ...v } = t; Object.assign(Sn(), v); } save(); render(); })));
+    const custom = () => { Sn().theme = 'custom'; save(); };
+    const grid = document.createElement('div'); grid.className = 'grid g2'; grid.style.marginTop = '14px';
+    grid.appendChild(card('Chair', '', controls([{ k: 'chair', t: 'chips', o: Sc.CHAIRS }, { k: 'chairMain', l: 'Main colour', t: 'color' }, { k: 'chairTrim', l: 'Trim colour', t: 'color' }], Sn, k => { custom(); if (k === 'chair') render(); })));
+    grid.appendChild(card('Desk buddy', 'A tiny prop on the left of the pad.', controls([{ k: 'prop', t: 'chips', o: Sc.PROPS }], Sn, () => { custom(); render(); })));
+    grid.appendChild(card('Keyboard + mouse', '', controls([{ k: 'kbCase', l: 'Keyboard case', t: 'color' }, { k: 'kbKey', l: 'Keys', t: 'color' }, { k: 'mouse', l: 'Mouse', t: 'color' }, { k: 'accent', l: 'Accent + key pop-ups', t: 'color' }], Sn, custom)));
+    grid.appendChild(card('Desk pad', '', controls([{ k: 'pad', l: 'Pad colour', t: 'color' }], Sn, custom)));
+    el.appendChild(grid);
+  }
   function behave(el) {
     const Bh = () => C().behave, ch = () => { save(); };
     el.innerHTML = head('Behaviour', 'How she types, follows your mouse, idles and sleeps.');
@@ -251,7 +269,9 @@
     grid.appendChild(card('Hands', 'Mouse + WASD is the gamer pose: one paw on the mouse, one on the keys.', controls([{ k: 'hands', t: 'seg', o: [['mouse', 'Mouse + WASD'], ['both', 'Both hands'], ['left', 'Left only'], ['right', 'Right only']] },
       { k: 'follow', l: 'Follow my mouse', t: 'check' }, { k: 'keyFx', l: 'Key pop-ups', t: 'check' }, { k: 'mouseFx', l: 'Click + scroll pop-ups', t: 'check' }], Bh, ch)));
     grid.appendChild(card('Idle + sleep', 'When you stop typing she plays animations, then gets bored, then naps.', controls([{ k: 'idleVar', l: 'Idle animations', t: 'check' }, { k: 'autoSleep', l: 'Fall asleep', t: 'check' },
-      { k: 'sleepMin', l: 'Sleep after (min)', t: 'range', min: .5, max: 30, step: .5 }, { k: 'speed', l: 'Animation speed', t: 'range', min: .5, max: 1.5, step: .05 }], Bh, ch)));
+      { k: 'sleepMin', l: 'Sleep after (min)', t: 'range', min: .5, max: 30, step: .5 }, { k: 'sleepStyle', l: 'Sleeping style', t: 'select', o: [['random', 'Surprise me'], ['nod', 'Nodding off'], ['droop', 'Head down'], ['tilt', 'Tilted snore'], ['bubble', 'Snot bubble'], ['paws', 'On her paws'], ['smile', 'Sweet dreams']] },
+      { k: 'speed', l: 'Animation speed', t: 'range', min: .5, max: 1.5, step: .05 }], Bh, ch)));
+    grid.appendChild(card('Pick her up', 'Grab her head or an ear and drag. She swings, keeps the keyboard and mouse, and falls when you let go.', controls([{ k: 'grab', l: 'Grab animations', t: 'check' }, { k: 'fall', l: 'Fall to the bottom of the screen', t: 'check' }], Bh, ch)));
     el.appendChild(grid);
   }
 
@@ -326,7 +346,7 @@
 
   // ---------------------------------------------------------------- title bar
   $$('[data-win]').forEach(b => b.onclick = () => b.dataset.win === 'close' ? B.hide() : B.win(b.dataset.win));
-  addEventListener('keydown', e => { if (e.altKey && /^[1-7]$/.test(e.key)) go(PAGES[+e.key - 1][0]); });
+  addEventListener('keydown', e => { if (e.altKey && /^[1-8]$/.test(e.key)) go(PAGES[+e.key - 1][0]); });
 
   go('home'); checkDone(true);
   if (up.fresh) toast('Welcome to Streamies Studio 5: a brand-new cat');

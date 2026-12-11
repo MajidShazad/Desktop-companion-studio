@@ -3,6 +3,26 @@
 Every release of Streamies Studio (called My Desktop Companion before v4.5.0). The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v5.2.0: Pick her up, scenes and chairs
+### New
+- Pick her up: grab her head or an ear and drag. She lifts out of her chair, swings with gravity, legs dangle, and she keeps the mouse in one paw and the keyboard in the other. Every grab has its own reaction (calm, grumpy, happy, scared, "ow!", tearful, dizzy when shaken)
+- Let go and she falls to the bottom of the screen, lands with a squash, reacts (dizzy, grumpy, proud, ouch, giggle), the desk pops back in and she puts the keyboard and mouse back
+- Scene page: 7 themes (Classic, Gamer RGB, Kawaii, Luxury, Ocean, Retro, Royal), 6 chairs (office, gaming, luxury, wooden, egg, throne), keyboard / mouse / pad colours and 9 tiny desk buddies
+- Key pop-ups and pressed keys follow the theme colour
+- Calm typing faces: focused, small smile, tongue tip, pout, curious, determined, humming
+- Hover reactions: ear twitch, tail flick, curious eyes, slow blink, purr, ears back. Click her head for a purr
+- 6 sleeping styles: nodding off, head down, tilted snore, snot bubble, on her paws, sweet dreams
+- Mouse paw: different toes press left and right click, plus an idle finger-tap on the mouse
+- Outlines: one slider for every line, one for just the outside edge
+
+### Changed
+- No breathing motion while she types; the heavy breath is gone
+- Her body and head drift a little toward where she looks while you move the mouse
+- Arms 10% thicker, softer elbows that never flip, ear bases stay tucked behind the head
+- Tail sits at her back and stays behind her when she naps
+- Silhouette follows body shapes correctly; thickness slider is first
+- Lighter code: developer-only tools removed, lighter protection on the studio
+
 ## v5.1.0: Flat look, patterns and a bouncier keyboard
 ### New
 - Patterns printed on the fur: tabby, stripes, spots, leopard, patches, polka dots, hearts, stars, sparkles, checker and zigzag, with colour, strength, size and angle

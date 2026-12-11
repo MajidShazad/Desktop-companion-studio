@@ -5,11 +5,23 @@
     eyeStyle: 'design', eyeSize: 1, eyeSpace: 0, eyeY: 0, eyeTilt: 0, irisSize: 1, irisDark: .55, irisGrad: .6, irisTex: 0, outline: 1,
     pupil: 'round', pupilSize: .72, pupilW: 1, pupilColor: '#180E0D', sclera: false, scleraColor: '#ffffff', hl: 2, hlSize: 1, hlX: -.35, hlY: .4, hlFixed: true,
     lash: 'none', lashLen: 1, lashW: 1, lashColor: '#180E0D',
-    headType: 'round', headScale: .9, bodyType: 'normal', bodyW: 1, bodyH: 1, armStraight: .25, breathMode: 'auto', breathDepth: 1 };
+    headType: 'round', headScale: .9, bodyType: 'normal', bodyW: 1, bodyH: 1, armStraight: .25, breathMode: 'normal', breathDepth: 1 };
   const tail = { on: true, style: 'classic', length: 1, thick: 1, taper: .5, curl: 1, sway: .6, speed: 1, fluff: 0, base: '#2B282C', tip: '#FCECDC', tipLen: .16, stripes: 0, stripeCol: '#5a5560', side: 'right', x: 0, y: 0, react: true };
-  const sil = { on: true, color: '#ffffff', thick: 16, x: 0, y: 0, rot: 0, scale: 1, opacity: 1, desk: false };
+  const sil = { on: true, color: '#ffffff', thick: 16, x: 0, y: 0, rot: 0, scale: 1, opacity: 1, desk: false, ink: 0, inkAll: 1 };
+  const SCENE_THEMES = {
+    classic: { label: 'Classic', chair: 'office', chairMain: '#5b6270', chairTrim: '#8a93a3', accent: '#62FF38', kbCase: '#3A3640', kbKey: '#FFFFFF', mouse: '#2B282C', pad: '#E2995C', prop: 'mug' },
+    gamer: { label: 'Gamer RGB', chair: 'gaming', chairMain: '#1c1c24', chairTrim: '#2c2c38', accent: '#39ff14', kbCase: '#16161c', kbKey: '#3a3a48', mouse: '#16161c', pad: '#1d1d26', prop: 'can' },
+    kawaii: { label: 'Kawaii', chair: 'egg', chairMain: '#ffb3cf', chairTrim: '#fff0f6', accent: '#ff5fa8', kbCase: '#ffb3cf', kbKey: '#fff6fa', mouse: '#ffc8dc', pad: '#c9b6ff', prop: 'boba' },
+    luxury: { label: 'Luxury', chair: 'luxury', chairMain: '#7a1f2b', chairTrim: '#5c1520', accent: '#f2c14e', kbCase: '#5a3a22', kbKey: '#fff8e7', mouse: '#2b1d14', pad: '#1f4d3a', prop: 'candle' },
+    ocean: { label: 'Ocean', chair: 'office', chairMain: '#2b4c7e', chairTrim: '#5d86c2', accent: '#38d6ff', kbCase: '#2b4c7e', kbKey: '#eaf6ff', mouse: '#2b4c7e', pad: '#57b6d9', prop: 'plant' },
+    retro: { label: 'Retro', chair: 'wooden', chairMain: '#b77a45', chairTrim: '#8a5530', accent: '#ff8a3d', kbCase: '#d9cfb8', kbKey: '#efe8d6', mouse: '#d9cfb8', pad: '#e07a3f', prop: 'books' },
+    royal: { label: 'Royal', chair: 'throne', chairMain: '#5b2a86', chairTrim: '#e0b03a', accent: '#b98cff', kbCase: '#2a2350', kbKey: '#d9ceff', mouse: '#2a2350', pad: '#3b2f6b', prop: 'cactus' },
+  };
+  const CHAIRS = [['none', 'None'], ['office', 'Office'], ['gaming', 'Gaming'], ['luxury', 'Luxury'], ['wooden', 'Wooden'], ['egg', 'Egg'], ['throne', 'Throne']];
+  const PROPS = [['none', 'None'], ['mug', 'Mug'], ['plant', 'Plant'], ['cactus', 'Cactus'], ['duck', 'Duck'], ['boba', 'Boba'], ['donut', 'Donut'], ['candle', 'Candle'], ['can', 'Energy can'], ['books', 'Books']];
+  const scene = { theme: 'classic', chair: 'office', chairMain: '#5b6270', chairTrim: '#8a93a3', accent: '#62FF38', kbCase: '#3A3640', kbKey: '#FFFFFF', mouse: '#2B282C', pad: '#E2995C', prop: 'mug' };
   const skin = { pattern: 'none', patAuto: true, patColor: '#1c1a1e', patScale: 1, patAngle: 0, patOpacity: .55, texture: 'none', texAmt: .35, texScale: 1, texCream: false };
-  const behave = { hands: 'mouse', follow: true, idleVar: true, idleOff: [], autoSleep: true, sleepMin: 2, speed: 1, keyFx: true, mouseFx: true };
+  const behave = { hands: 'mouse', follow: true, idleVar: true, idleOff: [], autoSleep: true, sleepMin: 2, sleepStyle: 'random', speed: 1, keyFx: true, mouseFx: true, grab: true, fall: true };
 
   const VARIANTS = {
     tuxedo: ['Tuxedo', '#2B282C', '#FCECDC', '#EF8978', '#F9AAA8', '#62CA38'], orange: ['Orange tabby', '#E0873A', '#FFF4E6', '#F28E7C', '#F7A29A', '#E8B33A'],
@@ -41,7 +53,7 @@
     ['wave1', 'Wave', 'Paws', 'wave'], ['wave2', 'Wave both', 'Paws', 'wave'], ['pads', 'Show pads', 'Paws', 'pads'], ['pointFwd', 'Point', 'Paws', 'point'],
     ['pointUp', 'Point up', 'Paws', 'point'], ['pointSide', 'Point side', 'Paws', 'point'], ['pointLeft', 'Point left', 'Paws', 'point'], ['poke', 'Poke', 'Paws', 'point'],
     ['ok', 'OK sign', 'Paws', 'ok'], ['think', 'Thinking', 'Paws', 'think'], ['scared', 'Scared', 'Paws', null], ['groom', 'Grooming', 'Paws', 'groom'],
-    ['lick', 'Lick paw', 'Paws', 'lick'], ['scratch', 'Scratch', 'Paws', 'scratch'], ['tap', 'Finger tap', 'Paws', 'tap'], ['knead', 'Knead', 'Paws', 'knead'],
+    ['lick', 'Lick paw', 'Paws', 'lick'], ['scratch', 'Scratch', 'Paws', 'scratch'], ['tap', 'Finger tap', 'Paws', 'tap'], ['mouseTap', 'Mouse finger tap', 'Paws', 'mouseTap'], ['knead', 'Knead', 'Paws', 'knead'],
     ['drum', 'Drum', 'Paws', 'drum'], ['stretch', 'Stretch', 'Paws', 'stretch'], ['eat', 'Eating', 'Paws', 'eat'],
     ['wink', 'Wink', 'Face', 'wink'], ['happy', 'Happy', 'Face', null], ['love', 'Love', 'Face', 'love'], ['surprised', 'Surprised', 'Face', null],
     ['talk', 'Talk', 'Face', 'talk'], ['yap', 'Yapping', 'Face', 'yap'], ['blep', 'Tongue out', 'Face', 'blep'], ['yawn', 'Wide yawn', 'Face', 'yawn'],
@@ -80,7 +92,7 @@
   const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
   function merge(base, over) { if (!isObj(over)) return over === undefined ? base : over; const o = isObj(base) ? { ...base } : {}; for (const k in over) o[k] = isObj(over[k]) && isObj(o[k]) ? merge(o[k], over[k]) : over[k]; return o; }
   function defaultState() {
-    return { v: 5, cats: [{ id: 'cat', name: 'Streamie', look: clone(look), tail: clone(tail), sil: clone(sil), skin: clone(skin), behave: clone(behave) }],
+    return { v: 5, cats: [{ id: 'cat', name: 'Streamie', look: clone(look), tail: clone(tail), sil: clone(sil), skin: clone(skin), scene: clone(scene), behave: clone(behave) }],
       layout: { opacity: 1, onTop: true, clickThrough: false, lock: false }, app: { loginItem: false, autoUpdate: true }, ui: { bg: 'night', greenscreen: false }, progress: { v: PROGRESS_V, base: 0, done: {} } };
   }
   // anything from before 5.0 (old cats, skins, emotes, achievements) is replaced; layout and app settings are kept
@@ -94,9 +106,9 @@
     const pre51 = !raw.cats[0].skin;
     const S = merge(D, raw); S.cats = [merge(D.cats[0], raw.cats[0])];
     if (pre51) { const lk = S.cats[0].look; lk.headScale = Math.round((+lk.headScale || 1) * 90) / 100; }   // 5.1: flat look, face 10% smaller
-    delete S.cats[0].toon;
+    delete S.cats[0].toon; if (S.cats[0].look.breathMode === 'auto') S.cats[0].look.breathMode = 'normal';
     if (!S.progress || S.progress.v !== PROGRESS_V) S.progress = { v: PROGRESS_V, base: (raw.rewards && +raw.rewards.xp) || 0, done: {}, reset: Date.now() };
     return { state: S, fresh: false };
   }
-  root.Schema = { look, tail, sil, skin, behave, VARIANTS, EYES, PUPILS, LASHES, HEADS, BODIES, TAILS, TAIL_SHAPE, CLIPS, PROGRESS_V, xpFor, levelOf, CHALLENGES, STATS_KEY, readStats, writeStats, merge, clone, defaultState, upgrade };
+  root.Schema = { look, tail, sil, skin, scene, SCENE_THEMES, CHAIRS, PROPS, behave, VARIANTS, EYES, PUPILS, LASHES, HEADS, BODIES, TAILS, TAIL_SHAPE, CLIPS, PROGRESS_V, xpFor, levelOf, CHALLENGES, STATS_KEY, readStats, writeStats, merge, clone, defaultState, upgrade };
 })(window);
