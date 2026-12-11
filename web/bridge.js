@@ -1,6 +1,5 @@
 /* Streamies Studio: bridge between the pages and the Tauri (Rust) backend.
-   Gives the pages the same window.catAPI (overlay) and window.studio (control panel)
-   they used under Electron, so the page code itself did not have to change. */
+   window.studio for the control panel, window.catAPI for the overlay. */
 (function () {
   var T = window.__TAURI__;
   if (!T || window.top !== window) return; // not in the app, or inside the panel's preview iframe
@@ -32,27 +31,18 @@
     return;
   }
 
-  // Overlay: the cat. It builds its own config from the saved state, the way the old main process did.
+  // Overlay: hands the saved settings to the cat, and turns key presses and clicks into XP.
   var cfgCb = null, last = null;
-  var Sh = function () { return window.Shared; };
-  function normalize(raw) {
-    var Shared = Sh(), S = Shared.merge(Shared.defaultState(), raw || {});
-    if (!S.cats || !S.cats.length) S = Shared.defaultState();
-    S.cats.forEach(Shared.upgradeCat);
-    return S;
-  }
   function apply(raw) {
     last = raw;
-    if (!Sh()) return;
-    var S = normalize(raw), o = +((S.layout && S.layout.opacity) || 1);
+    var o = +((raw && raw.layout && raw.layout.opacity) || 1);
     document.documentElement.style.opacity = String(Math.max(0.2, Math.min(1, o)));
-    if (cfgCb) cfgCb(Sh().cfgFromState(S));
+    if (cfgCb) cfgCb(raw);
   }
   on('state', apply);
-
   // Rewards: every key press and click is worth 1 XP. Only the count leaves this page, every few seconds.
   var xpPend = 0, xpNow = -1;
-  var lvl = function (xp) { return Math.floor(Math.sqrt(Math.max(0, xp) / 50)) + 1; };
+  var lvl = function (xp) { var base = (last && last.progress && +last.progress.base) || 0; return window.Schema ? window.Schema.levelOf(Math.max(0, xp - base)) : 1; };
   on('input', function (m) { if (m && m.d && (m.t === 'k' || m.t === 'b')) xpPend++; });
   setInterval(function () {
     if (!xpPend) return;

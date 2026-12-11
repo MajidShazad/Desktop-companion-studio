@@ -75,6 +75,11 @@ pub fn start(app: AppHandle) {
                     last_move = Instant::now();
                     send(&app, json!({ "t": "m", "x": mx, "y": my, "w": sw, "h": sh }), false);
                 }
+                EventType::Wheel { delta_y, .. } => {
+                    if delta_y != 0 {
+                        send(&app, json!({ "t": "w", "dy": delta_y }), false);
+                    }
+                }
                 EventType::ButtonPress(b) | EventType::ButtonRelease(b) => {
                     let d = matches!(e.event_type, EventType::ButtonPress(_));
                     let n = match b { Button::Left => 0, Button::Right => 2, Button::Middle => 1, _ => return };

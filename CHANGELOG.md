@@ -3,6 +3,24 @@
 Every release of Streamies Studio (called My Desktop Companion before v4.5.0). The newest is at the top.
 Installed apps update themselves; the website always offers the newest installer.
 
+## v5.0.0: A brand-new cat
+**Everything is new: the character, the animations, the customization and the studio. Progress starts again from zero.**
+
+### New
+- A new hand-drawn cat with drawn paws, bending arms and toes, skinned ears and a living tail that sways and reacts to her mood
+- 42 new animations (paws, face, ears and moods), including eating, yapping, stretching, grooming and kneading
+- She reacts to everything: key presses (body bounce and pop-ups), mouse moves (she follows the cursor), clicks and scrolling
+- Heavy breathing after a long fast typing burst; she gets bored when you stop, then naps
+- Toon rendering baked on your GPU: cel shading, gloss, rim light, contact shadows and textures, with Performance, Balanced and Ultra presets
+- New customization: 9 coats plus custom colours, 8 eye styles with full pupil, iris, shine and lash controls, 7 head types, 6 body types, 7 tail styles and a sticker silhouette
+- Gamer pose (one paw on the mouse, one on the keys) or both hands, left only or right only
+- A redesigned studio: new layout, fonts, hover effects and a live preview with Night, Day, Studio, Green and Clear backgrounds
+
+### Changed
+- All old characters, skins, outfits, emotes and Emote Lab are removed
+- Achievements start again from zero. 15 new, much harder challenges (up to 2,000,000 keys, level 50 and 30 active days)
+- Your window position, size and app settings are kept
+
 ## v4.7.0 — New desk, cuter hands
 **Your cat sits in a bigger chair at a neater desk, with hands that match her body.**
 

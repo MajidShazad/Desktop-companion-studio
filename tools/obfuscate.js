@@ -35,7 +35,7 @@ function doHtml(file, defProfile) {
   s = s.replace(/<script>([\s\S]*?)<\/script>/g, (m, body) => {
     const t = body.trimStart();
     if (/^(const THUMBS=|window\.DATA=)/.test(t)) return m;          // data only — leave alone
-    const prof = /\(function \(root\)|Streamies Studio: Emotes/.test(t) ? LIGHT : defProfile;  // shared.js UMD copy and the emotes pages stay light
+    const prof = /\(function \(root\)|Streamies Studio: Emotes|Streamies Studio: progress/.test(t) ? LIGHT : defProfile;  // shared.js UMD copy and the emotes pages stay light
     n++; return '<script>' + obf(body, prof, 'browser') + '</script>';
   });
   fs.writeFileSync(p, s);
@@ -43,10 +43,13 @@ function doHtml(file, defProfile) {
 }
 
 console.log('Protecting app code…');
-doFile('shared.js', LIGHT, 'browser');  // settings helpers used by the overlay
+doFile('schema.js', LIGHT, 'browser');  // settings defaults, presets and achievement rules
 doFile('bridge.js', LIGHT, 'browser');  // page <-> app bridge
-doFile('emotes-catalog.js', LIGHT, 'browser');  // emote list and unlock rules
-doFile('emotes.js', LIGHT, 'browser');  // emotes, reactions and pick-up (runs every frame)
-doHtml('index.html', LIGHT);            // overlay engine (animation loop) — keep fast
-doHtml('panel.html', HEAVY);            // control panel UI
+doFile('rig.js', LIGHT, 'browser');     // cat rig and animation clips (runs every frame)
+doFile('toon.js', LIGHT, 'browser');    // GPU toon lighting (shader strings)
+doFile('extras.js', LIGHT, 'browser');  // tail + silhouette
+doFile('looks.js', LIGHT, 'browser');   // colours, eyes, head + body types
+doFile('app.js', LIGHT, 'browser');     // overlay glue: input, drag, stats
+doFile('panel.js', HEAVY, 'browser');   // control panel UI
+// paws-data.js is pure path data and the pages have no inline scripts: both left alone.
 console.log('Done.');

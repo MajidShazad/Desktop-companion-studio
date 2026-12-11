@@ -25,16 +25,14 @@ A desktop pet for Windows that reacts to every key you press and every click —
 
 ## ✨ What it does
 
-- **Types with you** — real paws hit the keys as you type, and chase the mouse as you move it
-- **10 cats to make yours** — pick a breed, then set fur, eyes, ears, collars, hats, keyboard and mouse
-- **45 animations** — stretch, yawn, nap, purr, grumpy wake-ups and more
+- **A brand-new cat (v5)** — hand-drawn, with bending arms, real paws, skinned ears and a living tail
+- **Types with you** — paws hit the keys as you type, one paw follows your mouse, and she reacts to clicks and scrolling
+- **42 animations** — eating, yapping, stretching, grooming, kneading, naps and heavy breathing after a long typing burst
+- **Make her yours** — 9 coats plus custom colours, 8 eye styles with lashes, head and body types, 7 tail styles and a sticker silhouette
+- **Toon look on your GPU** — cel shading, gloss, rim light and textures, with Performance, Balanced and Ultra presets
 - **Stream-ready** — transparent or green-screen overlay that drops straight into OBS
-- **Scenes & moods** — bedroom, gaming room, night city and more backgrounds behind your cat
-- **37 emotes & reactions** — Twitch/Discord-style emotes (GG, HYPE, POG, LUL, o7…), emotions and reactions that unlock as you level up, with previews in the new Emote Lab
-- **Pick her up** — grab the cat by an ear: she dangles, the mouse pad drops, the chair tips over, then she lands, reacts and tidies her desk
-- **Achievements & stream tools** — goals that unlock emotes early, a live emote deck for streams, typing stats and OBS setup in one place
-- **Theme skins & levels** — 17 one-click skins (Pilot, Astronaut, Wizard, Pirate, Knight…) that unlock as you type and click, plus glasses, charms and head gear to mix
-- **Anywhere you want** — resize, fade and drag it (or grab it by the ears) onto any monitor
+- **Hard achievements** — 15 challenges and a long level road, all starting from zero in v5
+- **Anywhere you want** — resize, fade and drag her onto any monitor
 
 ## ⬇️ Download & install
 
@@ -70,7 +68,7 @@ This is a personal project in its first run — built in the open.
 
 | Stage | What |
 |---|---|
-| **Now** | The reactive desktop cat — 10 breeds, 45 animations, 17 theme skins with levels, OBS-ready |
+| **Now** | The reactive desktop cat — a brand-new character, 42 animations, deep customization, OBS-ready |
 | **Next** | More widgets: clocks, alerts and overlays that react the same living way |
 | **Exploring** | A drop-in stream-graphics library creators can add features to |
 | **Open** | Viewer requests and feedback steer what gets built next |
